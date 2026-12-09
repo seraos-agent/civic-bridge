@@ -34,11 +34,11 @@
     },
 
     # The name the consent card shows for each partner network, keyed by the exact URL in the
-    # calling agent's "tools". These addresses work only on this machine. Before hosting, put each
-    # desk's https network URL here, in "tools" and in agent-manifest.json allowed_peers.
+    # calling agent's "tools". These are the desks' public Vercel addresses. If a desk moves, put
+    # its https network URL here, in "tools", in desks.js and in agent-manifest.json allowed_peers.
     "link_labels": {
-        "http://localhost:8081/cybercrime_desk": "Cybercrime Desk (Demo)",
-        "http://[::1]:8083/bank_fraud_desk": "Bank Fraud Desk (Demo)"
+        "https://civic-bridge-cybercrime-desk.vercel.app/cybercrime_desk": "Cybercrime Desk (Demo)",
+        "https://civic-bridge-bank-fraud-desk.vercel.app/bank_fraud_desk": "Bank Fraud Desk (Demo)"
     },
 
     "commondefs": {
@@ -116,8 +116,8 @@ How to work:
 """,
             # The partners' exact network URLs, as in link_labels.
             "tools": [
-                "http://localhost:8081/cybercrime_desk",
-                "http://[::1]:8083/bank_fraud_desk"
+                "https://civic-bridge-cybercrime-desk.vercel.app/cybercrime_desk",
+                "https://civic-bridge-bank-fraud-desk.vercel.app/bank_fraud_desk"
             ]
         }
     ]

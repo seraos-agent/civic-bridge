@@ -1,6 +1,9 @@
 # Reference copy of the official challenge repo. Not part of the submission.
 _reference/
 
+# Vercel project links, one per site folder
+.vercel/
+
 node_modules/
 .env
 .env.*

@@ -54,6 +54,7 @@ const { registerActions } = await import("../site-actions.js");
 // site.js boots the runtime only in a browser. Here it gives the dialog's words.
 const { AssistantMount } = await import("../site.js");
 const { App } = await import("../script.js");
+const { deskById } = await import("../desks.js");
 
 /** A stand-in for localStorage, for the desks' inboxes. */
 class MemoryStorage {
@@ -715,7 +716,7 @@ class AgentifiedSiteTest {
     // The details come from the draft, worked out by hand here. The visitor sees all of it.
     assert.deepEqual(content.details, {
       "Sent to": "Cybercrime Desk (Demo): Mock police cyber unit. A fictional demonstration, not a real agency.",
-      "Goes to": "localhost:8081",
+      "Goes to": new URL(deskById("cybercrime").origin).host,
       "Type of scam": "Online shopping (paid, never received)",
       "Date": "2026-01-15",
       "Amount lost": "IDR 500,000",

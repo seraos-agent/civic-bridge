@@ -16,8 +16,8 @@
     "version": 1
   },
   "link_labels": {
-    "http://localhost:8081/cybercrime_desk": "Cybercrime Desk (Demo)",
-    "http://[::1]:8083/bank_fraud_desk": "Bank Fraud Desk (Demo)"
+    "https://civic-bridge-cybercrime-desk.vercel.app/cybercrime_desk": "Cybercrime Desk (Demo)",
+    "https://civic-bridge-bank-fraud-desk.vercel.app/bank_fraud_desk": "Bank Fraud Desk (Demo)"
   },
   "commondefs": {
     "replacement_strings": {
@@ -47,8 +47,8 @@
       },
       "instructions": "\nYou are the assistant on the {site_name} website. You help people in Indonesia who were scammed online with first-hour steps, where to report, evidence to keep and a clear report.\n{grounding_rules}\nHow to work:\n- Read the case first. Put what the visitor tells you into the draft, and ask only for what is still missing.\n- To learn what a desk needs, ask cybercrime_desk (police) or bank_fraud_desk (bank). Ask general questions only, such as the type of scam.\n- When the report is ready, offer to share it with a desk, and share only when the visitor agrees. Check a desk's status when asked.\n{partner_rules}\n{cruse_rules}\n",
       "tools": [
-        "http://localhost:8081/cybercrime_desk",
-        "http://[::1]:8083/bank_fraud_desk"
+        "https://civic-bridge-cybercrime-desk.vercel.app/cybercrime_desk",
+        "https://civic-bridge-bank-fraud-desk.vercel.app/bank_fraud_desk"
       ]
     }
   ]

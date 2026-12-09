@@ -20,7 +20,21 @@ nothing here reaches a real agency or bank.
 | `brand/` | The original logo |
 | `_reference/` | A local copy of the official challenge repository. Not part of the project |
 
-## Run it
+## Live
+
+| Site | Address |
+| --- | --- |
+| Civic Bridge | https://civic-bridge-fawn.vercel.app/ |
+| Cybercrime Desk (Demo) | https://civic-bridge-cybercrime-desk.vercel.app/ |
+| Bank Fraud Desk (Demo) | https://civic-bridge-bank-fraud-desk.vercel.app/ |
+
+Network URL for other sites: `https://civic-bridge-fawn.vercel.app/civic_bridge`
+
+## Run it locally
+
+The configuration now names the public addresses above, so a local Civic Bridge talks to the
+hosted desks, and they accept reports only from the hosted Civic Bridge. To run all three on
+this machine, put the local addresses back in the five places listed under "Hosting" below.
 
 Three sites run side by side. They use three host names so that each keeps its own browser storage:
 
@@ -86,17 +100,25 @@ node --test "sites/bank-fraud-desk-demo/tests/*.test.mjs"
 The Civic Bridge tests run each share through the real receiver code of both desks, so a report that
 passes them would pass there.
 
-## Before hosting
+## Hosting
 
-Each address below is local. Replace it with the public https address, then build and check again.
+Each site folder is its own Vercel project, so each site has its own origin and browser storage.
+Each folder has a `vercel.json` that sends the headers from "Static hosting" in the skill's
+`bundle_and_hosting.md`, and a `.vercelignore` that leaves `tests/` out. To deploy one site:
+
+```shell
+cd sites/civic-bridge_agentified
+vercel deploy --prod
+```
+
+The addresses live in these places. If a site moves, change them, then build and check again:
 
 1. `sites/civic-bridge_agentified/desks.js`: the origin and URLs of both desks.
 2. `sites/civic-bridge_agentified/civic_bridge.hocon`: the two desk URLs in `tools` and `link_labels`.
 3. `sites/civic-bridge_agentified/agent-manifest.json`: both origins in `allowed_peers`.
-4. `sites/*-desk-demo/js/config.js`: Civic Bridge's public origin in `ALLOWED_CALLER_ORIGINS`.
-5. Serve the public agent files with `Access-Control-Allow-Origin: *`, and let Civic Bridge's origin
-   frame each desk's `receive.html` and `admin.html` (see "Static hosting" in the skill's
-   `bundle_and_hosting.md`).
+4. `sites/*-desk-demo/js/config.js`: Civic Bridge's origin in `ALLOWED_CALLER_ORIGINS`.
+5. The headers: public agent files with `Access-Control-Allow-Origin: *`, and no `X-Frame-Options`
+   on the desks, so Civic Bridge can frame each desk's `receive.html` and `admin.html`.
 
 ## Sources still to verify by hand
 
@@ -114,7 +136,9 @@ These came from search results or secondary guides, and are marked "(confirm add
 | Two demo desks (public page, agent, receiver, admin) | Built. 13 tests each |
 | Share, status, and admin roles in a real browser | Checked end to end |
 | Assistant with a live model key | **Not yet tried** |
-| Hosting, video, submission | Planned |
+| Hosting on Vercel | Live since 2026-12-10. `check_partner.mjs` passes on all three networks |
+| Share and admin roles on the hosted sites, in a browser | **Not yet tried** |
+| Video, submission | Planned |
 
 ## License
 
