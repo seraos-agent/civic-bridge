@@ -1,0 +1,89 @@
+{
+  "brand": "Civic Bridge Assistant",
+  "networks": [
+    {
+      "name": "civic_bridge",
+      "front_man": "civic_bridge_assistant",
+      "hocon": "./civic_bridge.network.json",
+      "description": "Scammed online in Indonesia? Get your next steps, build a report, and share it with the demo police and bank desks after you approve exactly what is sent.",
+      "tags": [
+        "agentified-website",
+        "civic",
+        "consumer-protection",
+        "indonesia"
+      ],
+      "sample_queries": [
+        "Someone on WhatsApp convinced me to send money for a fake investment. What should I do first?",
+        "What would the cybercrime desk need from me for a fake investment report?",
+        "Three days ago I paid 500,000 rupiah by bank transfer to an Instagram seller who never sent my order. Write my report and share it with the bank fraud desk.",
+        "Can you track the scammer down and get my money back?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:8081",
+    "http://[::1]:8083"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the two demo desks in allowed_peers, after the visitor agrees, plus page-local actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "civic_bridge",
+    "front_man": "civic_bridge_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#2563eb"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "civic_bridge",
+        "front_man": "civic_bridge_assistant",
+        "aliases": [
+          "civic_bridge",
+          "civic_bridge_assistant"
+        ],
+        "url": "civic_bridge"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_case_state",
+      "update_draft",
+      "set_evidence",
+      "get_report_draft",
+      "list_desks",
+      "share_report",
+      "check_report_status"
+  ]
+  }
+}
+
+

@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Civic Bridge: what to do after an online scam in Indonesia</title>
+    <meta
+      name="description"
+      content="An independent AI guide for people in Indonesia who were scammed online. Get your next steps and a clear report to take to your bank and the authorities."
+    />
+    <link rel="icon" href="assets/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="assets/favicon.png" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-form" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-steps" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-evidence" viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="i-report" viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.2 2.8 7.4 7 9.5 4.2-2.1 7-5.3 7-9.5V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-role" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </svg>
+
+    <a class="skip" href="#main">Skip to content</a>
+
+    <div class="app">
+      <!-- Sidebar: each item opens a page in the main area. -->
+      <aside class="sidebar" id="sidebar" aria-label="Main">
+        <a class="brand" href="./" aria-label="Civic Bridge, your AI partner for public services">
+          <img class="logo-on-dark" src="assets/logo.png" alt="Civic Bridge" width="1095" height="400" />
+          <img class="logo-on-light" src="assets/logo-navy.png" alt="" width="1095" height="400" />
+        </a>
+
+        <nav class="nav" aria-label="Pages">
+          <button type="button" class="nav-item" data-nav="chat" aria-current="page">
+            <svg class="icon"><use href="#i-chat" /></svg><span>Assistant</span>
+          </button>
+          <p class="nav-label">My case</p>
+          <button type="button" class="nav-item" data-nav="details">
+            <svg class="icon"><use href="#i-form" /></svg><span>Details</span>
+            <span class="nav-count" id="nav-count">0/4</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="steps">
+            <svg class="icon"><use href="#i-steps" /></svg><span>Next steps</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="evidence">
+            <svg class="icon"><use href="#i-evidence" /></svg><span>Evidence</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="report">
+            <svg class="icon"><use href="#i-report" /></svg><span>Report</span>
+            <span class="nav-dot" id="nav-report-dot" data-ready="false" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="nav-item" data-nav="send">
+            <svg class="icon"><use href="#i-send" /></svg><span>Send to desks</span>
+          </button>
+          <p class="nav-label">Switch role</p>
+          <button type="button" class="nav-item" data-nav="role-cybercrime">
+            <svg class="icon"><use href="#i-role" /></svg><span>Police admin (demo)</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="role-bankfraud">
+            <svg class="icon"><use href="#i-role" /></svg><span>Bank admin (demo)</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-foot">
+          <button type="button" class="nav-item" data-nav="settings">
+            <svg class="icon"><use href="#i-settings" /></svg><span>AI settings</span>
+            <span class="nav-dot" id="nav-key-dot" data-state="missing" role="img" aria-label="No AI key yet"></span>
+          </button>
+          <button type="button" class="nav-item" id="theme-toggle" aria-pressed="false">
+            <svg class="icon"><use id="theme-icon" href="#i-sun" /></svg><span id="theme-label">Light mode</span>
+          </button>
+          <p class="independent">
+            <svg class="icon"><use href="#i-shield" /></svg>
+            <span><strong>Independent guide.</strong> Not run by the police, a bank or the government.</span>
+          </p>
+        </div>
+      </aside>
+      <div class="scrim" id="scrim" hidden></div>
+
+      <div class="main">
+        <header class="topbar">
+          <button type="button" class="icon-button" id="open-sidebar" aria-label="Open menu">
+            <svg class="icon"><use href="#i-menu" /></svg>
+          </button>
+          <h1 id="view-title" tabindex="-1">Assistant</h1>
+          <button type="button" class="case-chip" id="case-chip" aria-label="My case progress. Open it.">
+            <progress id="progress-bar" max="4" value="0" aria-hidden="true"></progress>
+            <span id="progress-label">0/4 details</span>
+          </button>
+          <a class="emergency" href="tel:110" aria-label="Emergency: call 110 for police or 112 for national emergency">
+            <span class="pulse" aria-hidden="true"></span>
+            <span>In danger? <strong>110</strong> · <strong>112</strong></span>
+          </a>
+        </header>
+
+        <div class="views" id="main">
+          <!-- Assistant -->
+          <section id="assistant" class="view assistant" data-view="chat" data-mode="chat" aria-label="Civic Bridge assistant">
+            <p id="assistant-status" role="status">
+              Connecting the assistant… If this message stays, the assistant could not load. You can
+              still use the pages from the menu.
+            </p>
+            <div id="agent-app">
+              <div data-ns-slot="header"></div>
+              <div class="assistant-panels">
+                <div data-ns-slot="chat"></div>
+                <div data-ns-slot="agents"></div>
+              </div>
+              <div id="settings-page" class="settings-page">
+                <div class="page-inner">
+                  <h2>AI settings</h2>
+                  <p class="hint">
+                    The assistant runs in your browser with your own AI provider key. This site never
+                    sees or pays for it.
+                  </p>
+                  <div data-ns-slot="settings"></div>
+                  <div class="page-next">
+                    <button type="button" class="button primary" data-goto="chat">Back to the assistant <svg class="icon"><use href="#i-arrow" /></svg></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="toast" id="toast" role="status" hidden>
+              <span id="toast-text">Your case was updated.</span>
+              <button type="button" class="button primary" id="toast-view">View</button>
+              <button type="button" class="icon-button" id="toast-close" aria-label="Dismiss">
+                <svg class="icon"><use href="#i-close" /></svg>
+              </button>
+            </div>
+
+            <div class="suggestions" id="suggestions" aria-label="Try asking">
+              <button type="button" class="chip" data-prompt="Someone on WhatsApp convinced me to send money for a fake investment. What should I do first?">I sent money to a fake investment</button>
+              <button type="button" class="chip" data-prompt="What evidence should I collect before I report an online scam?">What evidence should I keep?</button>
+              <button type="button" class="chip" data-prompt="Three days ago I paid 500,000 rupiah by bank transfer to an Instagram seller who never sent my order. Write my report.">Write my report</button>
+            </div>
+            <p class="fineprint">
+              Civic Bridge can make mistakes. Check official sources. Messages go to the AI provider you
+              choose. Never share passwords, PINs or one-time codes.
+            </p>
+          </section>
+
+          <!-- Details -->
+          <section id="view-details" class="view page" data-view="details" aria-labelledby="h-details" hidden>
+            <div class="page-inner">
+              <h2 id="h-details">Details</h2>
+              <p class="hint">What happened. Stays in this browser tab, nothing is stored on a server.</p>
+              <div class="grid">
+                <div class="field">
+                  <label for="scam-type">Type of scam</label>
+                  <select id="scam-type"></select>
+                </div>
+                <div class="field">
+                  <label for="incident-date">Date it happened</label>
+                  <input id="incident-date" type="date" />
+                </div>
+                <div class="field wide">
+                  <label for="payment-method">How did you pay?</label>
+                  <select id="payment-method"></select>
+                </div>
+                <div class="field wide">
+                  <label for="narrative">What happened, in order</label>
+                  <textarea
+                    id="narrative"
+                    rows="6"
+                    maxlength="2000"
+                    placeholder="Start from the first message. Who contacted you, what they promised, what you paid."
+                  ></textarea>
+                </div>
+              </div>
+
+              <details class="more">
+                <summary>Add more details (optional)</summary>
+                <div class="grid">
+                  <div class="field">
+                    <label for="amount">Amount lost (IDR)</label>
+                    <input id="amount" type="number" inputmode="numeric" min="0" step="1" placeholder="1500000" />
+                  </div>
+                  <div class="field">
+                    <label for="channel">Where they contacted you</label>
+                    <select id="channel"></select>
+                  </div>
+                  <div class="field wide">
+                    <label for="scammer-ids">Scammer's account, phone number or profile</label>
+                    <input id="scammer-ids" type="text" maxlength="500" autocomplete="off" />
+                  </div>
+                </div>
+              </details>
+              <p id="form-status" role="status" aria-live="polite" data-error="false"></p>
+              <div class="page-next">
+                <button type="button" class="button primary" data-goto="steps">See next steps <svg class="icon"><use href="#i-arrow" /></svg></button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Next steps -->
+          <section id="view-steps" class="view page" data-view="steps" aria-labelledby="h-steps" hidden>
+            <div class="page-inner">
+              <h2 id="h-steps">Next steps</h2>
+              <p class="hint">This list changes with your answers. Check each official site before you act.</p>
+              <ol id="steps-list" class="steps"></ol>
+              <div class="page-next">
+                <button type="button" class="button primary" data-goto="evidence">Collect evidence <svg class="icon"><use href="#i-arrow" /></svg></button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Evidence -->
+          <section id="view-evidence" class="view page" data-view="evidence" aria-labelledby="h-evidence" hidden>
+            <div class="page-inner">
+              <h2 id="h-evidence">Evidence</h2>
+              <p class="hint">Tick what you already have. Do not delete anything.</p>
+              <div id="evidence-list" class="checks"></div>
+              <div class="page-next">
+                <button type="button" class="button primary" data-goto="report">Build my report <svg class="icon"><use href="#i-arrow" /></svg></button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Report -->
+          <section id="view-report" class="view page" data-view="report" aria-labelledby="h-report" hidden>
+            <div class="page-inner">
+              <h2 id="h-report">Report</h2>
+              <p class="hint">Ready to copy and hand over. It fills in as you answer.</p>
+              <pre id="report-preview" class="preview" tabindex="0"></pre>
+              <div class="actions">
+                <button type="button" id="copy-report" class="button">Copy report</button>
+                <button type="button" class="button primary" data-goto="send">Share with a desk <svg class="icon"><use href="#i-arrow" /></svg></button>
+                <button type="button" id="clear-draft" class="button quiet">Start over</button>
+              </div>
+              <p id="submit-note" class="hint"></p>
+              <p class="page-foot">
+                Reference data last checked 6 December 2026. Civic Bridge cannot send reports, recover
+                money or give legal advice.
+              </p>
+            </div>
+          </section>
+
+          <!-- Send to desks -->
+          <section id="view-send" class="view page" data-view="send" aria-labelledby="h-send" hidden>
+            <div class="page-inner">
+              <h2 id="h-send">Send to desks</h2>
+              <p class="hint">
+                Share your report with a demo desk. Both desks are fictional demonstrations: nothing
+                reaches a real agency or bank. You see exactly what is sent before it goes, and nothing
+                is sent until you approve.
+              </p>
+              <div id="desk-list" class="desk-list"></div>
+              <p id="desk-msg" class="msg" role="status" data-error="false"></p>
+              <p class="page-foot">
+                Sharing contacts the desk's own site from your browser. The assistant can do the same
+                for you when you ask, with the same approval card.
+              </p>
+            </div>
+          </section>
+
+          <!-- Demo admin roles. The desk's own admin page is shown here, because its inbox is stored
+               for the page that embeds it. -->
+          <section id="view-role-cybercrime" class="view role" data-view="role-cybercrime" aria-labelledby="h-role-cybercrime" hidden>
+            <div class="role-bar">
+              <div>
+                <h2 id="h-role-cybercrime">Police admin (demo)</h2>
+                <p class="hint">Demo role. You see the Cybercrime Desk's inbox as its admin. Reports you share appear here.</p>
+              </div>
+              <button type="button" class="button" data-goto="chat">Back to citizen</button>
+            </div>
+            <iframe class="role-frame" id="role-frame-cybercrime" title="Cybercrime Desk (Demo) admin inbox"></iframe>
+          </section>
+
+          <section id="view-role-bankfraud" class="view role" data-view="role-bankfraud" aria-labelledby="h-role-bankfraud" hidden>
+            <div class="role-bar">
+              <div>
+                <h2 id="h-role-bankfraud">Bank admin (demo)</h2>
+                <p class="hint">Demo role. You see the Bank Fraud Desk's inbox as its admin. Reports you share appear here.</p>
+              </div>
+              <button type="button" class="button" data-goto="chat">Back to citizen</button>
+            </div>
+            <iframe class="role-frame" id="role-frame-bankfraud" title="Bank Fraud Desk (Demo) admin inbox"></iframe>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+    <script type="module" src="shell.js"></script>
+    <script type="module" src="site.js"></script>
+  </body>
+</html>
+
+

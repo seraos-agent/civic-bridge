@@ -1,0 +1,12 @@
+# Reference copy of the official challenge repo. Not part of the submission.
+_reference/
+
+node_modules/
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+
+# Local screenshots
+_shots/

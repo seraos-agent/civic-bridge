@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Cybercrime Desk (Demo): a fictional police cyber unit desk</title>
+    <meta
+      name="description"
+      content="A fictional demonstration desk used by Civic Bridge. It shows what to bring to report an online scam and how a desk handles a report. Not the police."
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-head">
+      <div class="wrap">
+        <span class="mark" aria-hidden="true">CD</span>
+        <div>
+          <h1>Cybercrime Desk (Demo)</h1>
+          <p class="role">Mock police cyber unit</p>
+        </div>
+        <span class="demo-banner">Demonstration only</span>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <p class="notice">
+        This is a fictional desk built to demonstrate Civic Bridge. It is not the police, and nothing
+        here reaches a real agency. If you were scammed, use the real channels listed below.
+      </p>
+
+      <section class="card" aria-labelledby="bring-title">
+        <h2 id="bring-title">What to bring when you report an online scam</h2>
+        <div class="field">
+          <label for="type">Type of scam</label>
+          <select id="type"></select>
+        </div>
+        <ul id="bring"></ul>
+        <h3 id="extra-title" hidden>Also useful for this type</h3>
+        <ul id="extra"></ul>
+        <p class="sources" id="sources"></p>
+      </section>
+
+      <section class="card" aria-labelledby="how-title">
+        <h2 id="how-title">How this demo desk works</h2>
+        <ol id="process"></ol>
+        <p class="sources">
+          The desk's inbox lives inside Civic Bridge. Open it there with "Switch role", and try it
+          after you share a report.
+        </p>
+      </section>
+
+      <section class="card" aria-labelledby="real-title">
+        <h2 id="real-title">Real channels</h2>
+        <p>
+          For a real case, go to the official channels and check them yourself before you act. Procedures
+          change.
+        </p>
+        <ul>
+          <li><a id="real-link" href="https://patrolisiber.id" target="_blank" rel="noopener noreferrer">Police cyber patrol (patrolisiber.id)</a> <span class="sources">(confirm the address)</span></li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="wrap foot">
+      <p>Part of the Civic Bridge demonstration. Open source (MIT).</p>
+    </footer>
+
+    <script type="module" src="js/public.js"></script>
+  </body>
+</html>

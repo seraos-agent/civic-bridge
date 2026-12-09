@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Cybercrime Desk (Demo): admin inbox</title>
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="admin">
+    <header class="admin-bar">
+      <h1 id="desk-name">Cybercrime Desk (Demo)</h1>
+      <span class="role-badge">Demo role: desk admin</span>
+      <div class="counts" id="counts" aria-label="Reports by status"></div>
+    </header>
+
+    <p class="notice direct-note" id="direct-note" hidden>
+      You opened this page directly. In this demo the inbox is stored for the page that embeds it, so
+      reports sent from Civic Bridge appear here only when this page is opened inside Civic Bridge
+      (Switch role). This is a fictional desk with no real access control.
+    </p>
+
+    <div class="split">
+      <section aria-label="Reports">
+        <div class="list" id="list"></div>
+        <div class="empty" id="empty" hidden>
+          No reports yet. In Civic Bridge, ask the assistant to share a report with this desk.
+        </div>
+        <p class="msg" id="clear-msg"></p>
+        <button type="button" class="btn quiet" id="clear">Clear demo data</button>
+      </section>
+
+      <section class="detail" id="detail" aria-live="polite" hidden>
+        <h2 id="d-ref"></h2>
+        <p class="role" id="d-received"></p>
+        <dl id="d-fields"></dl>
+        <div class="review">
+          <div class="field">
+            <label for="d-status">Status</label>
+            <select id="d-status"></select>
+          </div>
+          <div class="field">
+            <label for="d-note">Note for the sender (optional, shown in the status)</label>
+            <textarea id="d-note" rows="3" maxlength="200"></textarea>
+          </div>
+          <div class="row">
+            <button type="button" class="btn primary" id="d-save">Save status</button>
+          </div>
+          <p class="msg" id="d-msg" role="status" data-error="false"></p>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="js/admin.js"></script>
+  </body>
+</html>

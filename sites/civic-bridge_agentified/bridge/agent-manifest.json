@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "civic_bridge"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

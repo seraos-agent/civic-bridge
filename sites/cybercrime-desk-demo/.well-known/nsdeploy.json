@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "cybercrime_desk",
+      "front_man": "cybercrime_desk_assistant",
+      "aliases": [
+        "cybercrime_desk",
+        "cybercrime_desk_assistant"
+      ],
+      "url": "cybercrime_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

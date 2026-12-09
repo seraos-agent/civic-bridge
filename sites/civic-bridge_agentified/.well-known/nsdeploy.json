@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "civic_bridge",
+      "front_man": "civic_bridge_assistant",
+      "aliases": [
+        "civic_bridge",
+        "civic_bridge_assistant"
+      ],
+      "url": "civic_bridge"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

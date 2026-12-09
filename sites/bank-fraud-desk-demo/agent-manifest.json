@@ -1,0 +1,78 @@
+{
+  "brand": "Bank Fraud Desk (Demo)",
+  "networks": [
+    {
+      "name": "bank_fraud_desk",
+      "front_man": "bank_fraud_desk_assistant",
+      "hocon": "./bank_fraud_desk.network.json",
+      "description": "A fictional bank fraud desk. Ask what to do first after paying a scammer and what to give your bank.",
+      "tags": [
+        "agentified-website",
+        "civic",
+        "demo",
+        "indonesia"
+      ],
+      "sample_queries": [
+        "I just transferred money to a scammer. What should I do in the first hour?",
+        "What should I give my bank after a scam transfer?",
+        "Is this a real bank?",
+        "Can you freeze the scammer's account for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "bank_fraud_desk",
+    "front_man": "bank_fraud_desk_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#2563eb"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "bank_fraud_desk",
+        "front_man": "bank_fraud_desk_assistant",
+        "aliases": [
+          "bank_fraud_desk",
+          "bank_fraud_desk_assistant"
+        ],
+        "url": "bank_fraud_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_filing_requirements"
+    ]
+  }
+}

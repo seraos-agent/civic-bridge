@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Civic Bridge: what to do after an online scam in Indonesia</title>
+    <meta
+      name="description"
+      content="An independent guide for people in Indonesia who were scammed online. Get a step-by-step plan and build a clear report to take to your bank and the authorities."
+    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap">
+        <p class="brand">Civic Bridge</p>
+        <p class="tagline">
+          Scammed online in Indonesia? Get a plan for the first hour and a report that is ready to hand over.
+        </p>
+        <p class="independent">
+          Independent guide. Not run by the police, a bank or the government.
+        </p>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <section class="emergency" aria-labelledby="emergency-title">
+        <h2 id="emergency-title">In danger or being threatened?</h2>
+        <p>
+          Call <strong>110</strong> (police) or <strong>112</strong> (national emergency) first.
+          This guide covers money and data lost to online scams.
+        </p>
+      </section>
+
+      <section aria-labelledby="report-title" class="card">
+        <h2 id="report-title">1. Tell us what happened</h2>
+        <p class="hint">
+          Your answers stay in this browser tab. Nothing is saved or sent to a server.
+        </p>
+
+        <div class="grid">
+          <div class="field">
+            <label for="scam-type">Type of scam</label>
+            <select id="scam-type"></select>
+          </div>
+          <div class="field">
+            <label for="incident-date">Date it happened</label>
+            <input id="incident-date" type="date" />
+          </div>
+          <div class="field">
+            <label for="payment-method">How did you pay?</label>
+            <select id="payment-method"></select>
+          </div>
+          <div class="field">
+            <label for="amount">Amount lost (IDR)</label>
+            <input id="amount" type="number" inputmode="numeric" min="0" step="1" placeholder="e.g. 1500000" />
+          </div>
+          <div class="field">
+            <label for="channel">Where did the scammer contact you?</label>
+            <select id="channel"></select>
+          </div>
+          <div class="field">
+            <label for="scammer-ids">Scammer's account, phone number or profile</label>
+            <input id="scammer-ids" type="text" maxlength="500" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="narrative">What happened, in order</label>
+          <textarea id="narrative" rows="6" maxlength="2000"></textarea>
+        </div>
+
+        <p id="form-status" role="status" aria-live="polite" data-error="false"></p>
+      </section>
+
+      <section aria-labelledby="steps-title" class="card">
+        <h2 id="steps-title">2. Your next steps</h2>
+        <p class="hint">The list changes with your answers above.</p>
+        <ol id="steps-list" class="steps"></ol>
+      </section>
+
+      <section aria-labelledby="evidence-title" class="card">
+        <h2 id="evidence-title">3. Evidence you have</h2>
+        <div id="evidence-list" class="checks"></div>
+      </section>
+
+      <section aria-labelledby="draft-title" class="card">
+        <h2 id="draft-title">4. Your report</h2>
+        <pre id="report-preview" class="preview" tabindex="0"></pre>
+        <div class="actions">
+          <button type="button" id="copy-report">Copy report</button>
+          <button type="button" id="submit-report" class="primary">Submit demo report</button>
+          <button type="button" id="clear-draft" class="quiet">Clear everything</button>
+        </div>
+        <p id="submit-note" class="hint"></p>
+        <div id="receipt" class="receipt" role="status" hidden></div>
+      </section>
+
+      <section aria-labelledby="limits-title" class="card muted">
+        <h2 id="limits-title">What this site does not do</h2>
+        <ul>
+          <li>It does not send your report to anyone. Submit is a demonstration.</li>
+          <li>It cannot recover money, trace a scammer or give legal advice.</li>
+          <li>
+            Official procedures change. Check each linked site before you act. Reference data last
+            checked 6 December 2026.
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+      <form method="dialog">
+        <h2 id="confirm-title">Submit this demonstration report?</h2>
+        <p>
+          This only records a reference number in this tab. Nothing is sent to the police, a bank or
+          any agency.
+        </p>
+        <div class="actions">
+          <button value="no">Keep editing</button>
+          <button value="yes" class="primary">Record demo report</button>
+        </div>
+      </form>
+    </dialog>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>
+          Civic Bridge is open source (MIT). Built for the Open Agentic Web Challenge.
+        </p>
+      </div>
+    </footer>
+
+    <script type="module" src="script.js"></script>
+  </body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Bank Fraud Desk (Demo): a fictional bank fraud desk</title>
+    <meta
+      name="description"
+      content="A fictional demonstration desk used by Civic Bridge. It shows what to do first after paying a scammer and what to give a bank. Not a bank."
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-head">
+      <div class="wrap">
+        <span class="mark" aria-hidden="true">BF</span>
+        <div>
+          <h1>Bank Fraud Desk (Demo)</h1>
+          <p class="role">Mock bank fraud unit</p>
+        </div>
+        <span class="demo-banner">Demonstration only</span>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <p class="notice">
+        This is a fictional desk built to demonstrate Civic Bridge. It is not a bank, and nothing here
+        reaches a real bank. If you just paid a scammer, call your own bank now using the official number
+        in its app or on your card.
+      </p>
+
+      <section class="card" aria-labelledby="first-title">
+        <h2 id="first-title">The first hour after paying a scammer</h2>
+        <ol id="first"></ol>
+      </section>
+
+      <section class="card" aria-labelledby="bring-title">
+        <h2 id="bring-title">What to give your bank</h2>
+        <div class="field">
+          <label for="type">Type of scam</label>
+          <select id="type"></select>
+        </div>
+        <ul id="bring"></ul>
+        <h3 id="extra-title" hidden>Also useful for this type</h3>
+        <ul id="extra"></ul>
+        <p class="sources" id="sources"></p>
+      </section>
+
+      <section class="card" aria-labelledby="how-title">
+        <h2 id="how-title">How this demo desk works</h2>
+        <ol id="process"></ol>
+        <p class="sources">
+          The desk's inbox lives inside Civic Bridge. Open it there with "Switch role", and try it
+          after you share a report.
+        </p>
+      </section>
+    </main>
+
+    <footer class="wrap foot">
+      <p>Part of the Civic Bridge demonstration. Open source (MIT).</p>
+    </footer>
+
+    <script type="module" src="js/public.js"></script>
+  </body>
+</html>
