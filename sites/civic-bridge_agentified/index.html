@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="id" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -14,6 +14,9 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <!-- The text below is Indonesian, the default language. Each element names its dictionary
+         key in data-i18n (or data-i18n-placeholder, -aria-label, -title, -prompt), and i18n.js
+         rewrites it when the visitor picks English. Elements that the scripts fill have none. -->
     <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
       <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
       <symbol id="i-form" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -23,6 +26,7 @@
       <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
       <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
       <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
       <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.2 2.8 7.4 7 9.5 4.2-2.1 7-5.3 7-9.5V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
       <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
       <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
@@ -31,61 +35,66 @@
       <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     </svg>
 
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href="#main" data-i18n="skip">Langsung ke konten</a>
 
     <div class="app">
       <!-- Sidebar: each item opens a page in the main area. -->
-      <aside class="sidebar" id="sidebar" aria-label="Main">
-        <a class="brand" href="./" aria-label="Civic Bridge, your AI partner for public services">
+      <aside class="sidebar" id="sidebar" aria-label="Utama" data-i18n-aria-label="sidebar.label">
+        <a class="brand" href="./" aria-label="Civic Bridge, mitra AI Anda untuk layanan publik" data-i18n-aria-label="brand.label">
           <img class="logo-on-dark" src="assets/logo.png" alt="Civic Bridge" width="1095" height="400" />
           <img class="logo-on-light" src="assets/logo-navy.png" alt="" width="1095" height="400" />
         </a>
 
-        <nav class="nav" aria-label="Pages">
+        <nav class="nav" aria-label="Halaman" data-i18n-aria-label="nav.label">
           <button type="button" class="nav-item" data-nav="chat" aria-current="page">
-            <svg class="icon"><use href="#i-chat" /></svg><span>Assistant</span>
+            <svg class="icon"><use href="#i-chat" /></svg><span data-i18n="view.chat">Asisten</span>
           </button>
-          <p class="nav-label">My case</p>
+          <p class="nav-label" data-i18n="nav.myCase">Kasus saya</p>
           <button type="button" class="nav-item" data-nav="details">
-            <svg class="icon"><use href="#i-form" /></svg><span>Details</span>
+            <svg class="icon"><use href="#i-form" /></svg><span data-i18n="view.details">Detail</span>
             <span class="nav-count" id="nav-count">0/1</span>
           </button>
           <button type="button" class="nav-item" data-nav="steps">
-            <svg class="icon"><use href="#i-steps" /></svg><span>Next steps</span>
+            <svg class="icon"><use href="#i-steps" /></svg><span data-i18n="view.steps">Langkah berikutnya</span>
           </button>
           <button type="button" class="nav-item" data-nav="evidence">
-            <svg class="icon"><use href="#i-evidence" /></svg><span>Evidence</span>
+            <svg class="icon"><use href="#i-evidence" /></svg><span data-i18n="view.evidence">Bukti</span>
           </button>
           <button type="button" class="nav-item" data-nav="report">
-            <svg class="icon"><use href="#i-report" /></svg><span>Report</span>
+            <svg class="icon"><use href="#i-report" /></svg><span data-i18n="view.report">Laporan</span>
             <span class="nav-dot" id="nav-report-dot" data-ready="false" aria-hidden="true"></span>
           </button>
           <button type="button" class="nav-item" id="nav-send" data-nav="send" disabled aria-disabled="true">
-            <svg class="icon"><use href="#i-send" /></svg><span>Send to desks</span>
+            <svg class="icon"><use href="#i-send" /></svg><span data-i18n="view.send">Kirim ke desk</span>
           </button>
-          <p class="nav-label">Switch role</p>
+          <p class="nav-label" data-i18n="nav.switchRole">Ganti peran</p>
           <button type="button" class="nav-item" data-nav="role-cybercrime">
-            <svg class="icon"><use href="#i-role" /></svg><span>Police admin (demo)</span>
+            <svg class="icon"><use href="#i-role" /></svg><span data-i18n="view.role-cybercrime">Admin polisi (demo)</span>
           </button>
           <button type="button" class="nav-item" data-nav="role-bankfraud">
-            <svg class="icon"><use href="#i-role" /></svg><span>Bank admin (demo)</span>
+            <svg class="icon"><use href="#i-role" /></svg><span data-i18n="view.role-bankfraud">Admin bank (demo)</span>
           </button>
           <button type="button" class="nav-item" data-nav="role-generalpolice">
-            <svg class="icon"><use href="#i-role" /></svg><span>General police admin (demo)</span>
+            <svg class="icon"><use href="#i-role" /></svg><span data-i18n="view.role-generalpolice">Admin polisi umum (demo)</span>
           </button>
         </nav>
 
         <div class="sidebar-foot">
           <button type="button" class="nav-item" data-nav="settings">
-            <svg class="icon"><use href="#i-settings" /></svg><span>AI settings</span>
-            <span class="nav-dot" id="nav-key-dot" data-state="missing" role="img" aria-label="No AI key yet"></span>
+            <svg class="icon"><use href="#i-settings" /></svg><span data-i18n="view.settings">Pengaturan AI</span>
+            <span class="nav-dot" id="nav-key-dot" data-state="missing" role="img" aria-label="Belum ada kunci AI"></span>
           </button>
+          <!-- Mirrors the runtime's "In use" line (provider · model · key ending), set by shell.js. -->
+          <p class="nav-sub" id="nav-ai-provider">Belum ada AI terhubung</p>
           <button type="button" class="nav-item" id="theme-toggle" aria-pressed="false">
-            <svg class="icon"><use id="theme-icon" href="#i-sun" /></svg><span id="theme-label">Light mode</span>
+            <svg class="icon"><use id="theme-icon" href="#i-sun" /></svg><span id="theme-label">Mode terang</span>
+          </button>
+          <button type="button" class="nav-item" id="lang-toggle" aria-label="Ganti bahasa ke English">
+            <svg class="icon"><use href="#i-globe" /></svg><span id="lang-label" lang="en">English</span>
           </button>
           <p class="independent">
             <svg class="icon"><use href="#i-shield" /></svg>
-            <span><strong>Independent guide.</strong> Not run by the police, a bank or the government.</span>
+            <span><strong data-i18n="independent.title">Panduan independen.</strong> <span data-i18n="independent.text">Tidak dikelola oleh polisi, bank, atau pemerintah.</span></span>
           </p>
         </div>
       </aside>
@@ -93,27 +102,35 @@
 
       <div class="main">
         <header class="topbar">
-          <button type="button" class="icon-button" id="open-sidebar" aria-label="Open menu">
+          <button type="button" class="icon-button" id="open-sidebar" aria-label="Buka menu" data-i18n-aria-label="menu.open">
             <svg class="icon"><use href="#i-menu" /></svg>
           </button>
-          <h1 id="view-title" tabindex="-1">Assistant</h1>
-          <button type="button" class="case-chip" id="case-chip" aria-label="My case progress. Open it.">
+          <h1 id="view-title" tabindex="-1">Asisten</h1>
+          <button type="button" class="case-chip" id="case-chip" aria-label="Kemajuan kasus saya. Buka." data-i18n-aria-label="caseChip.label">
             <progress id="progress-bar" max="1" value="0" aria-hidden="true"></progress>
-            <span id="progress-label">0/1 details</span>
+            <span id="progress-label">0/1 detail</span>
           </button>
-          <a class="emergency" href="tel:110" aria-label="Emergency: call 110 for police or 112 for national emergency">
+          <a class="emergency" href="tel:110" aria-label="Darurat: hubungi 110 untuk polisi atau 112 untuk darurat nasional" data-i18n-aria-label="emergency.label">
             <span class="pulse" aria-hidden="true"></span>
-            <span>In danger? <strong>110</strong> · <strong>112</strong></span>
+            <span><span data-i18n="emergency.inDanger">Dalam bahaya?</span> <strong>110</strong> · <strong>112</strong></span>
           </a>
         </header>
 
         <div class="views" id="main">
           <!-- Assistant -->
-          <section id="assistant" class="view assistant" data-view="chat" data-mode="chat" aria-label="Civic Bridge assistant">
-            <p id="assistant-status" role="status">
-              Connecting the assistant… If this message stays, the assistant could not load. You can
-              still use the pages from the menu.
-            </p>
+          <section id="assistant" class="view assistant" data-view="chat" data-mode="chat" aria-label="Asisten Civic Bridge" data-i18n-aria-label="assistant.label">
+            <p id="assistant-status" role="status" data-i18n="status.connecting">Menghubungkan asisten… Jika pesan ini tetap muncul, asisten gagal dimuat. Anda tetap bisa memakai halaman dari menu.</p>
+
+            <!-- Live case summary. script.js fills it from the draft; shell.js folds it on a narrow screen. -->
+            <section id="case-summary" class="case-summary" role="region" aria-live="polite" aria-label="Ringkasan kasus" data-i18n-aria-label="summary.region" data-expanded="true" data-empty="true">
+              <div class="case-summary-head">
+                <p id="case-summary-title" class="case-summary-title">Belum ada kasus. Ceritakan apa yang terjadi, atau isi semua detail sekaligus.</p>
+                <span id="case-summary-progress" class="case-summary-progress" hidden></span>
+                <button type="button" id="case-summary-toggle" class="case-summary-toggle" aria-expanded="true" aria-controls="case-summary-body" aria-label="Sembunyikan ringkasan kasus"><span id="case-summary-toggle-label">Sembunyikan</span></button>
+              </div>
+              <div id="case-summary-body" class="case-summary-body"></div>
+            </section>
+
             <div id="agent-app">
               <div data-ns-slot="header"></div>
               <div class="assistant-panels">
@@ -122,52 +139,66 @@
               </div>
               <div id="settings-page" class="settings-page">
                 <div class="page-inner">
-                  <h2>AI settings</h2>
-                  <p class="hint">
-                    The assistant runs in your browser with your own AI provider key. This site never
-                    sees or pays for it.
-                  </p>
+                  <h2 data-i18n="view.settings">Pengaturan AI</h2>
+                  <p class="hint" data-i18n="settings.hint">Asisten berjalan di browser Anda dengan kunci penyedia AI milik Anda sendiri. Situs ini tidak pernah melihat atau membayarnya.</p>
+                  <!-- Setup help. Button and field names (Connect with Otari, Advanced settings,
+                       Provider URL, Model, Save and start, In use) are the runtime's own English labels. -->
+                  <section id="ai-setup-help" class="ai-help" aria-labelledby="ai-setup-help-title">
+                    <h3 id="ai-setup-help-title" data-i18n="aiHelp.title">Cara menghubungkan AI</h3>
+                    <ul>
+                      <li data-i18n="aiHelp.own">Asisten berjalan di browser Anda dengan kunci Anda sendiri. Situs ini tidak pernah membayar biaya AI.</li>
+                      <li><strong data-i18n="aiHelp.otari.name">Connect with Otari</strong>: <span data-i18n="aiHelp.otari">perlu saldo di otari.ai.</span></li>
+                      <li><strong data-i18n="aiHelp.openrouter.name">Connect with OpenRouter</strong>: <span data-i18n="aiHelp.openrouter">ada model gratis, dengan batas jumlah permintaan.</span></li>
+                      <li><strong data-i18n="aiHelp.google.name">Google AI Studio key</strong>: <span data-i18n="aiHelp.google">ada paket gratis.</span></li>
+                      <li>
+                        <strong data-i18n="aiHelp.dashscope.name">Alibaba Cloud Model Studio (DashScope) key</strong>: <span data-i18n="aiHelp.dashscope">tempel kunci, buka Advanced settings, lalu isi:</span>
+                        <ul>
+                          <li>Provider URL: <code>https://dashscope-intl.aliyuncs.com/compatible-mode/v1</code></li>
+                          <li>Model: <code>qwen3.8-flash</code></li>
+                        </ul>
+                      </li>
+                      <li data-i18n="aiHelp.check">Setelah Save and start, periksa baris In use: baris itu menyebut penyedia, model, dan akhir kunci yang dipakai chat.</li>
+                      <li data-i18n="aiHelp.safety">Pakai kunci yang punya batas pengeluaran, dan hapus pengaturan tersimpan setelah selesai mencoba.</li>
+                    </ul>
+                  </section>
                   <div data-ns-slot="settings"></div>
                   <div class="page-next">
-                    <button type="button" class="button primary" data-goto="chat">Back to the assistant <svg class="icon"><use href="#i-arrow" /></svg></button>
+                    <button type="button" class="button primary" data-goto="chat"><span data-i18n="settings.back">Kembali ke asisten</span> <svg class="icon"><use href="#i-arrow" /></svg></button>
                   </div>
                 </div>
               </div>
             </div>
 
             <div class="toast" id="toast" role="status" hidden>
-              <span id="toast-text">Your case was updated.</span>
-              <button type="button" class="button primary" id="toast-view">View</button>
-              <button type="button" class="icon-button" id="toast-close" aria-label="Dismiss">
+              <span id="toast-text">Kasus Anda diperbarui.</span>
+              <button type="button" class="button primary" id="toast-view">Lihat</button>
+              <button type="button" class="icon-button" id="toast-close" aria-label="Tutup" data-i18n-aria-label="toast.dismiss">
                 <svg class="icon"><use href="#i-close" /></svg>
               </button>
             </div>
 
-            <div class="suggestions" id="suggestions" aria-label="Try asking">
-              <button type="button" class="chip" data-prompt="Someone on WhatsApp convinced me to send money for a fake investment. What should I do first?">I sent money to a fake investment</button>
-              <button type="button" class="chip" data-prompt="My motorcycle was stolen. Help me prepare the details and next steps without asking for more location information than needed.">My motorcycle was stolen</button>
-              <button type="button" class="chip" data-prompt="What evidence should I collect before I report an incident?">What evidence should I keep?</button>
-              <button type="button" class="chip" data-prompt="Three days ago I paid 500,000 rupiah by bank transfer to an Instagram seller who never sent my order. Write my report.">Write my report</button>
-              <button type="button" class="chip" data-goto="details">Fill all details at once</button>
+            <div class="suggestions" id="suggestions" aria-label="Coba tanyakan" data-i18n-aria-label="suggestions.label">
+              <button type="button" class="chip" data-i18n="chip.investment" data-i18n-prompt="chip.investment.prompt" data-prompt="Seseorang di WhatsApp membujuk saya mengirim uang untuk investasi bodong. Apa yang harus saya lakukan pertama kali?">Saya mengirim uang ke investasi bodong</button>
+              <button type="button" class="chip" data-i18n="chip.motorcycle" data-i18n-prompt="chip.motorcycle.prompt" data-prompt="Motor saya dicuri. Bantu saya menyiapkan detail dan langkah berikutnya tanpa meminta informasi lokasi lebih dari yang diperlukan.">Motor saya dicuri</button>
+              <button type="button" class="chip" data-i18n="chip.evidence" data-i18n-prompt="chip.evidence.prompt" data-prompt="Bukti apa yang perlu saya kumpulkan sebelum melaporkan kejadian?">Bukti apa yang perlu saya simpan?</button>
+              <button type="button" class="chip" data-i18n="chip.report" data-i18n-prompt="chip.report.prompt" data-prompt="Tiga hari lalu saya membayar 500.000 rupiah lewat transfer bank ke penjual Instagram yang tidak pernah mengirim pesanan saya. Tuliskan laporan saya.">Tuliskan laporan saya</button>
+              <button type="button" class="chip" data-goto="details" data-i18n="chip.fillAll">Isi semua detail sekaligus</button>
             </div>
-            <p class="fineprint">
-              Civic Bridge can make mistakes. Check official sources. Messages go to the AI provider you
-              choose. Never share passwords, PINs or one-time codes.
-            </p>
+            <p class="fineprint" data-i18n="fineprint">Civic Bridge bisa keliru. Periksa sumber resmi. Pesan dikirim ke penyedia AI yang Anda pilih. Jangan pernah membagikan kata sandi, PIN, atau kode sekali pakai (OTP).</p>
           </section>
 
           <!-- Details -->
           <section id="view-details" class="view page" data-view="details" aria-labelledby="h-details" hidden>
             <div class="page-inner">
-              <h2 id="h-details">Details</h2>
-              <p class="hint">What happened. Stays in this browser tab, nothing is stored on a server.</p>
+              <h2 id="h-details" data-i18n="view.details">Detail</h2>
+              <p class="hint" data-i18n="details.hint">Apa yang terjadi. Data tetap di tab browser ini, tidak ada yang disimpan di server.</p>
               <div class="grid">
                 <div class="field wide">
-                  <label for="incident-kind">Incident kind</label>
+                  <label for="incident-kind" data-i18n="details.incidentKind">Jenis kejadian</label>
                   <select id="incident-kind"></select>
                 </div>
                 <div class="field">
-                  <label for="incident-date">Date it happened</label>
+                  <label for="incident-date" data-i18n="details.date">Tanggal kejadian</label>
                   <input id="incident-date" type="date" />
                 </div>
               </div>
@@ -175,27 +206,27 @@
               <section id="scam-fields" hidden>
                 <div class="grid">
                   <div class="field">
-                    <label for="scam-type">Type of scam</label>
+                    <label for="scam-type" data-i18n="details.scamType">Jenis penipuan</label>
                     <select id="scam-type"></select>
                   </div>
                   <div class="field">
-                    <label for="payment-method">How did you pay?</label>
+                    <label for="payment-method" data-i18n="details.payment">Bagaimana Anda membayar?</label>
                     <select id="payment-method"></select>
                   </div>
                 </div>
                 <details class="more">
-                  <summary>Add scam details (optional)</summary>
+                  <summary data-i18n="details.moreScam">Tambah detail penipuan (opsional)</summary>
                   <div class="grid">
                     <div class="field">
-                      <label for="amount">Amount lost (IDR)</label>
+                      <label for="amount" data-i18n="details.amount">Jumlah kerugian (IDR)</label>
                       <input id="amount" type="number" inputmode="numeric" min="0" max="10000000000000" step="1" placeholder="1500000" />
                     </div>
                     <div class="field">
-                      <label for="channel">Where they contacted you</label>
+                      <label for="channel" data-i18n="details.channel">Tempat pelaku menghubungi Anda</label>
                       <select id="channel"></select>
                     </div>
                     <div class="field wide">
-                      <label for="scammer-ids">Scammer's account, phone number or profile</label>
+                      <label for="scammer-ids" data-i18n="details.scammerIds">Rekening, nomor telepon, atau profil pelaku</label>
                       <input id="scammer-ids" type="text" maxlength="500" autocomplete="off" />
                     </div>
                   </div>
@@ -205,37 +236,37 @@
               <section id="theft-fields" hidden>
                 <div class="grid">
                   <div class="field">
-                    <label for="theft-type">Type of stolen property</label>
+                    <label for="theft-type" data-i18n="details.theftType">Jenis barang yang dicuri</label>
                     <select id="theft-type"></select>
                   </div>
                   <div class="field wide">
-                    <label for="incident-location">Incident location</label>
+                    <label for="incident-location" data-i18n="details.location">Lokasi kejadian</label>
                     <input id="incident-location" type="text" maxlength="300" autocomplete="off" />
-                    <span class="hint">A general location is enough. Do not disclose more than needed.</span>
+                    <span class="hint" data-i18n="details.locationHint">Lokasi umum sudah cukup. Jangan berikan lebih dari yang diperlukan.</span>
                   </div>
                   <div class="field wide">
-                    <label for="property-description">Property description</label>
-                    <textarea id="property-description" rows="4" maxlength="1000" placeholder="Make, model, colour and distinguishing features."></textarea>
+                    <label for="property-description" data-i18n="details.property">Deskripsi barang</label>
+                    <textarea id="property-description" rows="4" maxlength="1000" placeholder="Merek, model, warna, dan ciri khusus." data-i18n-placeholder="details.property.placeholder"></textarea>
                   </div>
                 </div>
                 <details class="more">
-                  <summary>Add theft details (optional)</summary>
+                  <summary data-i18n="details.moreTheft">Tambah detail pencurian (opsional)</summary>
                   <div class="grid">
                     <div class="field wide">
-                      <label for="identifiers">Identifying numbers or features</label>
-                      <textarea id="identifiers" rows="3" maxlength="500" placeholder="Plate, frame, engine, serial or IMEI number, if available."></textarea>
+                      <label for="identifiers" data-i18n="details.identifiers">Nomor identitas atau ciri barang</label>
+                      <textarea id="identifiers" rows="3" maxlength="500" placeholder="Nomor polisi, rangka, mesin, seri, atau IMEI, jika ada." data-i18n-placeholder="details.identifiers.placeholder"></textarea>
                     </div>
                     <div class="field wide">
-                      <label for="suspect-witness">Suspect or witness details</label>
+                      <label for="suspect-witness" data-i18n="details.suspect">Keterangan pelaku atau saksi</label>
                       <textarea id="suspect-witness" rows="3" maxlength="500"></textarea>
                     </div>
                     <div class="field">
-                      <label for="estimated-value">Estimated value (IDR)</label>
+                      <label for="estimated-value" data-i18n="details.value">Perkiraan nilai (IDR)</label>
                       <input id="estimated-value" type="number" inputmode="numeric" min="0" max="10000000000000" step="1" />
                     </div>
                     <div class="field check">
                       <input id="financial-risk" type="checkbox" />
-                      <label for="financial-risk">The stolen property may expose bank or payment access</label>
+                      <label for="financial-risk" data-i18n="details.financialRisk">Barang yang dicuri mungkin membuka akses ke rekening bank atau pembayaran</label>
                     </div>
                   </div>
                 </details>
@@ -243,13 +274,13 @@
 
               <div class="grid">
                 <div class="field wide">
-                  <label for="narrative">What happened, in order</label>
-                  <textarea id="narrative" rows="6" maxlength="2000" placeholder="Describe what happened in chronological order."></textarea>
+                  <label for="narrative" data-i18n="details.narrative">Apa yang terjadi, secara berurutan</label>
+                  <textarea id="narrative" rows="6" maxlength="2000" placeholder="Ceritakan apa yang terjadi sesuai urutan waktu." data-i18n-placeholder="details.narrative.placeholder"></textarea>
                 </div>
               </div>
               <p id="form-status" role="status" aria-live="polite" data-error="false"></p>
               <div class="page-next">
-                <button type="button" class="button primary" data-goto="steps">See next steps <svg class="icon"><use href="#i-arrow" /></svg></button>
+                <button type="button" class="button primary" data-goto="steps"><span data-i18n="details.next">Lihat langkah berikutnya</span> <svg class="icon"><use href="#i-arrow" /></svg></button>
               </div>
             </div>
           </section>
@@ -257,32 +288,27 @@
           <!-- Next steps -->
           <section id="view-steps" class="view page" data-view="steps" aria-labelledby="h-steps" hidden>
             <div class="page-inner">
-              <h2 id="h-steps">Next steps</h2>
-              <p class="hint">This list changes with your answers. Check each official site before you act.</p>
+              <h2 id="h-steps" data-i18n="view.steps">Langkah berikutnya</h2>
+              <p class="hint" data-i18n="steps.hint">Daftar ini berubah sesuai jawaban Anda. Periksa setiap situs resmi sebelum bertindak.</p>
               <ol id="steps-list" class="steps"></ol>
               <section class="station-finder" aria-labelledby="station-finder-title">
-                <h3 id="station-finder-title">Find a nearby Polsek or Polres</h3>
-                <p class="hint">
-                  Optional. Enter only a city or district. Civic Bridge sends no location to the AI or a demo desk.
-                  Opening a result sends your search to Google Maps, which applies its own privacy policy.
-                </p>
+                <h3 id="station-finder-title" data-i18n="station.title">Cari Polsek atau Polres terdekat</h3>
+                <p class="hint" data-i18n="station.hint">Opsional. Masukkan hanya kota atau kabupaten. Civic Bridge tidak mengirim lokasi ke AI atau desk demo. Membuka hasil akan mengirim pencarian Anda ke Google Maps, yang memakai kebijakan privasinya sendiri.</p>
                 <form id="police-station-form" class="station-form">
-                  <label for="police-area">City or district</label>
+                  <label for="police-area" data-i18n="station.area">Kota atau kabupaten</label>
                   <div class="station-controls">
-                    <input id="police-area" type="text" maxlength="120" autocomplete="address-level2" placeholder="Example: Sleman, Yogyakarta" />
-                    <button type="submit" class="button">Search map</button>
+                    <input id="police-area" type="text" maxlength="120" autocomplete="address-level2" placeholder="Contoh: Sleman, Yogyakarta" data-i18n-placeholder="station.placeholder" />
+                    <button type="submit" class="button" data-i18n="station.search">Cari di peta</button>
                   </div>
                 </form>
                 <div class="actions">
-                  <a id="police-nearby" class="button quiet" href="https://www.google.com/maps/search/?api=1&amp;query=Polsek%20Polres%20terdekat" target="_blank" rel="noopener noreferrer">Use my location in Maps</a>
-                  <a class="button quiet" href="https://polri.go.id" target="_blank" rel="noopener noreferrer">Verify through Polri</a>
+                  <a id="police-nearby" class="button quiet" href="https://www.google.com/maps/search/?api=1&amp;query=Polsek%20Polres%20terdekat" target="_blank" rel="noopener noreferrer" data-i18n="station.nearby">Pakai lokasi saya di Maps</a>
+                  <a class="button quiet" href="https://polri.go.id" target="_blank" rel="noopener noreferrer" data-i18n="station.verify">Periksa lewat Polri</a>
                 </div>
-                <p id="police-station-status" class="hint" role="status">
-                  Map results are approximate. The nearest office may not be the right jurisdiction; confirm the address, service and reporting location through official Polri channels. In danger, call 110 or 112.
-                </p>
+                <p id="police-station-status" class="hint" role="status" data-i18n="station.note">Hasil peta bersifat perkiraan. Kantor terdekat belum tentu wilayah hukum yang tepat; pastikan alamat, layanan, dan tempat melapor lewat saluran resmi Polri. Dalam bahaya, hubungi 110 atau 112.</p>
               </section>
               <div class="page-next">
-                <button type="button" class="button primary" data-goto="evidence">Collect evidence <svg class="icon"><use href="#i-arrow" /></svg></button>
+                <button type="button" class="button primary" data-goto="evidence"><span data-i18n="steps.next">Kumpulkan bukti</span> <svg class="icon"><use href="#i-arrow" /></svg></button>
               </div>
             </div>
           </section>
@@ -290,11 +316,11 @@
           <!-- Evidence -->
           <section id="view-evidence" class="view page" data-view="evidence" aria-labelledby="h-evidence" hidden>
             <div class="page-inner">
-              <h2 id="h-evidence">Evidence</h2>
-              <p id="evidence-note" class="hint">Tick what you already have. Do not delete anything.</p>
+              <h2 id="h-evidence" data-i18n="view.evidence">Bukti</h2>
+              <p id="evidence-note" class="hint">Centang yang sudah Anda miliki. Jangan hapus apa pun.</p>
               <div id="evidence-list" class="checks"></div>
               <div class="page-next">
-                <button type="button" class="button primary" data-goto="report">Build my report <svg class="icon"><use href="#i-arrow" /></svg></button>
+                <button type="button" class="button primary" data-goto="report"><span data-i18n="evidence.next">Susun laporan saya</span> <svg class="icon"><use href="#i-arrow" /></svg></button>
               </div>
             </div>
           </section>
@@ -302,38 +328,28 @@
           <!-- Report -->
           <section id="view-report" class="view page" data-view="report" aria-labelledby="h-report" hidden>
             <div class="page-inner">
-              <h2 id="h-report">Report</h2>
-              <p class="hint">Ready to copy and hand over. It fills in as you answer.</p>
+              <h2 id="h-report" data-i18n="view.report">Laporan</h2>
+              <p class="hint" data-i18n="report.hint">Siap disalin dan diserahkan. Laporan terisi seiring Anda menjawab.</p>
               <pre id="report-preview" class="preview" tabindex="0"></pre>
               <div class="actions">
-                <button type="button" id="copy-report" class="button">Copy report</button>
-                <button type="button" id="report-share" class="button primary" data-goto="send" disabled>Share with a desk <svg class="icon"><use href="#i-arrow" /></svg></button>
-                <button type="button" id="clear-draft" class="button quiet">Start over</button>
+                <button type="button" id="copy-report" class="button" data-i18n="report.copy">Salin laporan</button>
+                <button type="button" id="report-share" class="button primary" data-goto="send" disabled><span data-i18n="report.share">Bagikan ke desk</span> <svg class="icon"><use href="#i-arrow" /></svg></button>
+                <button type="button" id="clear-draft" class="button quiet" data-i18n="report.clear">Mulai dari awal</button>
               </div>
               <p id="submit-note" class="hint"></p>
-              <p id="report-share-note" class="hint">Complete the required details before opening Send to desks.</p>
-              <p class="page-foot">
-                Reference data last checked 10 December 2026. Civic Bridge cannot send official reports,
-                recover property or money, or give legal advice.
-              </p>
+              <p id="report-share-note" class="hint">Lengkapi detail wajib sebelum membuka Kirim ke desk.</p>
+              <p class="page-foot" data-i18n="report.foot">Data rujukan terakhir diperiksa 10 Desember 2026. Civic Bridge tidak dapat mengirim laporan resmi, memulihkan barang atau uang, atau memberi nasihat hukum.</p>
             </div>
           </section>
 
           <!-- Send to desks -->
           <section id="view-send" class="view page" data-view="send" aria-labelledby="h-send" hidden>
             <div class="page-inner">
-              <h2 id="h-send">Send to desks</h2>
-              <p class="hint">
-                Share your report with an eligible demo desk. All three desks are fictional demonstrations:
-                nothing reaches a real agency or bank. You see exactly what is sent before it goes, and nothing
-                is sent until you approve.
-              </p>
+              <h2 id="h-send" data-i18n="view.send">Kirim ke desk</h2>
+              <p class="hint" data-i18n="send.hint">Bagikan laporan Anda ke desk demo yang memenuhi syarat. Ketiga desk adalah demonstrasi fiktif: tidak ada yang sampai ke lembaga atau bank sungguhan. Anda melihat persis apa yang dikirim sebelum terkirim, dan tidak ada yang dikirim sampai Anda menyetujuinya.</p>
               <div id="desk-list" class="desk-list"></div>
               <p id="desk-msg" class="msg" role="status" data-error="false"></p>
-              <p class="page-foot">
-                Sharing contacts the desk's own site from your browser. The assistant can do the same
-                for you when you ask, with the same approval card.
-              </p>
+              <p class="page-foot" data-i18n="send.foot">Berbagi akan menghubungi situs desk itu langsung dari browser Anda. Asisten dapat melakukan hal yang sama saat Anda minta, dengan kartu persetujuan yang sama.</p>
             </div>
           </section>
 
@@ -342,34 +358,34 @@
           <section id="view-role-cybercrime" class="view role" data-view="role-cybercrime" aria-labelledby="h-role-cybercrime" hidden>
             <div class="role-bar">
               <div>
-                <h2 id="h-role-cybercrime">Police admin (demo)</h2>
-                <p class="hint">Demo role. You see the Cybercrime Desk's inbox as its admin. Reports you share appear here.</p>
+                <h2 id="h-role-cybercrime" data-i18n="view.role-cybercrime">Admin polisi (demo)</h2>
+                <p class="hint" data-i18n="role.cybercrime.hint">Peran demo. Anda melihat kotak masuk Cybercrime Desk sebagai adminnya. Laporan yang Anda bagikan muncul di sini.</p>
               </div>
-              <button type="button" class="button" data-goto="chat">Back to citizen</button>
+              <button type="button" class="button" data-goto="chat" data-i18n="role.back">Kembali sebagai warga</button>
             </div>
-            <iframe class="role-frame" id="role-frame-cybercrime" title="Cybercrime Desk (Demo) admin inbox"></iframe>
+            <iframe class="role-frame" id="role-frame-cybercrime" title="Kotak masuk admin Cybercrime Desk (Demo)" data-i18n-title="role.cybercrime.frame"></iframe>
           </section>
 
           <section id="view-role-bankfraud" class="view role" data-view="role-bankfraud" aria-labelledby="h-role-bankfraud" hidden>
             <div class="role-bar">
               <div>
-                <h2 id="h-role-bankfraud">Bank admin (demo)</h2>
-                <p class="hint">Demo role. You see the Bank Fraud Desk's inbox as its admin. Reports you share appear here.</p>
+                <h2 id="h-role-bankfraud" data-i18n="view.role-bankfraud">Admin bank (demo)</h2>
+                <p class="hint" data-i18n="role.bankfraud.hint">Peran demo. Anda melihat kotak masuk Bank Fraud Desk sebagai adminnya. Laporan yang Anda bagikan muncul di sini.</p>
               </div>
-              <button type="button" class="button" data-goto="chat">Back to citizen</button>
+              <button type="button" class="button" data-goto="chat" data-i18n="role.back">Kembali sebagai warga</button>
             </div>
-            <iframe class="role-frame" id="role-frame-bankfraud" title="Bank Fraud Desk (Demo) admin inbox"></iframe>
+            <iframe class="role-frame" id="role-frame-bankfraud" title="Kotak masuk admin Bank Fraud Desk (Demo)" data-i18n-title="role.bankfraud.frame"></iframe>
           </section>
 
           <section id="view-role-generalpolice" class="view role" data-view="role-generalpolice" aria-labelledby="h-role-generalpolice" hidden>
             <div class="role-bar">
               <div>
-                <h2 id="h-role-generalpolice">General police admin (demo)</h2>
-                <p class="hint">Demo role. You see the General Police Desk's inbox as its admin. Physical-theft reports you share appear here.</p>
+                <h2 id="h-role-generalpolice" data-i18n="view.role-generalpolice">Admin polisi umum (demo)</h2>
+                <p class="hint" data-i18n="role.generalpolice.hint">Peran demo. Anda melihat kotak masuk General Police Desk sebagai adminnya. Laporan pencurian fisik yang Anda bagikan muncul di sini.</p>
               </div>
-              <button type="button" class="button" data-goto="chat">Back to citizen</button>
+              <button type="button" class="button" data-goto="chat" data-i18n="role.back">Kembali sebagai warga</button>
             </div>
-            <iframe class="role-frame" id="role-frame-generalpolice" title="General Police Desk (Demo) admin inbox"></iframe>
+            <iframe class="role-frame" id="role-frame-generalpolice" title="Kotak masuk admin General Police Desk (Demo)" data-i18n-title="role.generalpolice.frame"></iframe>
           </section>
         </div>
       </div>
@@ -381,5 +397,3 @@
     <script type="module" src="site.js"></script>
   </body>
 </html>
-
-

@@ -248,7 +248,49 @@ details.more > .grid { margin-top: 14px; }
 .toast .button { padding: 6px 14px; font-size: 13px; }
 .toast .icon-button { width: 30px; height: 30px; }
 
+/* ---- Live case summary above the chat ------------------------------------------------- */
+/* A short card, so the chat below keeps its room: #agent-app still takes the rest (flex: 1). */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.case-summary { flex: none; max-width: 804px; width: calc(100% - 48px); margin: 12px auto 0; padding: 10px 14px; max-height: 34vh; overflow-y: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-2); font-size: 13px; }
+.case-summary[data-ready="true"] { border-color: var(--ok-border); }
+.case-summary-head { display: flex; align-items: center; gap: 10px; }
+.case-summary-title { margin-right: auto; font-weight: 600; color: var(--text); }
+.case-summary[data-empty="true"] .case-summary-title { font-weight: 400; color: var(--text-2); }
+.case-summary-progress { padding: 1px 9px; border: 1px solid var(--border); border-radius: 999px; color: var(--text-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+.case-summary[data-ready="true"] .case-summary-progress { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok); }
+.case-summary-toggle { display: none; padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--text-2); font: inherit; font-size: 12px; cursor: pointer; }
+.case-summary-toggle:hover { background: var(--bg-3); color: var(--text); }
+.case-summary-body:not(:empty) { margin-top: 8px; }
+.cs-fields { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.cs-field { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px; color: var(--text-2); }
+.cs-field[data-state="saved"] { border-color: var(--ok-border); background: var(--ok-bg); color: var(--text); }
+.cs-field[data-state="saved"] .cs-mark { color: var(--ok); font-weight: 700; }
+.cs-field[data-state="missing"] { border-style: dashed; color: var(--text-3); }
+.cs-hint { margin-top: 8px; color: var(--text-3); }
+.cs-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.cs-actions .button { padding: 5px 14px; font-size: 13px; }
+.case-summary[data-empty="true"] { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.case-summary[data-empty="true"] .case-summary-head { flex: 1 1 260px; }
+.case-summary[data-empty="true"] .case-summary-body, .case-summary[data-empty="true"] .cs-actions { margin-top: 0; }
+.assistant[data-mode="settings"] .case-summary { display: none; }
+
+/* ---- Help under a provider error in the chat (ai-help.js) ------------------------------- */
+#agent-app .cb-error-help { margin-top: 10px; padding: 12px 14px; border: 1px solid var(--danger-border); border-radius: 12px; background: var(--danger-bg); color: var(--text); font-size: 14px; }
+#agent-app .cb-error-title { display: block; color: var(--danger); }
+#agent-app .cb-error-help p { margin: 4px 0 10px; color: var(--text-2); }
+#agent-app .cb-error-help .button { padding: 6px 14px; font-size: 13px; }
+#agent-app .cb-error-help details { margin-top: 10px; color: var(--text-3); font-size: 12px; }
+#agent-app .cb-error-help summary { cursor: pointer; }
+#agent-app .cb-error-help pre { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 var(--mono); }
+
 /* ---- AI settings page ------------------------------------------------------------ */
+.ai-help { margin: 0 0 20px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-2); color: var(--text-2); }
+.ai-help h3 { margin: 0 0 6px; font-size: 15px; color: var(--text); }
+.ai-help ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.ai-help ul ul { margin-top: 4px; }
+.ai-help strong { color: var(--text); font-weight: 600; }
+.ai-help code { font: 12px/1.5 var(--mono); overflow-wrap: anywhere; color: var(--text); }
+.nav-sub { margin: -2px 12px 4px 42px; color: var(--text-3); font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
 /* The settings page and the chat share one wrapper, because the runtime finds its panels inside it. */
 .settings-page { display: none; flex: 1; min-height: 0; overflow-y: auto; font-size: 14px; }
 .assistant[data-mode="settings"] .settings-page { display: block; }
@@ -303,6 +345,11 @@ body > dialog button { margin-right: 8px; }
   #agent-app .ns-inputbar { padding: 8px 14px; flex-wrap: wrap; }
   
   .suggestions, .fineprint { padding-left: 14px; padding-right: 14px; }
+  /* The summary folds to its title line here, so the chat keeps its room. */
+  .case-summary { width: calc(100% - 28px); margin-top: 8px; padding: 8px 12px; max-height: 40vh; }
+  .case-summary-toggle { display: inline-block; }
+  .case-summary[data-empty="true"] .case-summary-toggle { display: none; }
+  .case-summary[data-expanded="false"]:not([data-empty="true"]) .case-summary-body { display: none; }
   .toast { bottom: 190px; max-width: calc(100% - 24px); white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto; } }

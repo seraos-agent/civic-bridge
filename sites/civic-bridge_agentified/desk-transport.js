@@ -6,6 +6,7 @@
 //   approved sharing a report or opened that desk's role page. Nothing contacts a desk on load.
 // - It accepts an answer only from the desk's own origin and only from the frame it made.
 // - A request that gets no answer is reported as "unknown outcome". It is never repeated here.
+import { t } from "./i18n.js";
 
 const READY_TIMEOUT_MS = 6000;
 const REPLY_TIMEOUT_MS = 8000;
@@ -84,7 +85,7 @@ export class IframeChannel {
     }
     if (!ready) {
       // Nothing was sent, so this is a plain failure, not an unknown outcome.
-      return { ok: false, reason: `${desk.name} did not answer. Is it running?`, field: "unreachable", unknown: false };
+      return { ok: false, reason: t("desk.unreachable", { desk: desk.name }), field: "unreachable", unknown: false };
     }
 
     const id = randomId();
@@ -94,7 +95,7 @@ export class IframeChannel {
     if (!reply) {
       return {
         ok: false,
-        reason: `${desk.name} did not confirm in time, so it is not known whether it arrived. Check its status before you try again.`,
+        reason: t("desk.timeout", { desk: desk.name }),
         field: "timeout",
         unknown: true,
       };

@@ -1,6 +1,7 @@
 // Optional police-station map search. This page never reads device coordinates and never
 // sends the area to the assistant or a demo desk. A search leaves Civic Bridge only after
 // the visitor submits the form, and the third-party map applies its own privacy policy.
+import { t } from "./i18n.js";
 
 const MAX_AREA_LENGTH = 120;
 
@@ -14,6 +15,15 @@ export function policeStationMapUrl(area) {
   return url.href;
 }
 
+/**
+ * Show a status message by its dictionary key. The key stays on the element as data-i18n, so
+ * a later language switch (applyTranslations) rewrites the message that is showing now.
+ */
+function showStatus(status, key) {
+  status.setAttribute("data-i18n", key);
+  status.textContent = t(key);
+}
+
 export function mountPoliceStationFinder(doc = document, open = window.open.bind(window)) {
   const form = doc.getElementById("police-station-form");
   const area = doc.getElementById("police-area");
@@ -24,13 +34,13 @@ export function mountPoliceStationFinder(doc = document, open = window.open.bind
     event.preventDefault();
     const url = policeStationMapUrl(area.value);
     if (!url) {
-      status.textContent = "Enter a city or district, without a full home address.";
+      showStatus(status, "station.invalid");
       area.setAttribute("aria-invalid", "true");
       area.focus();
       return;
     }
     area.removeAttribute("aria-invalid");
-    status.textContent = "Opening approximate map results. Verify the office and reporting location through official Polri channels.";
+    showStatus(status, "station.opening");
     const popup = open(url, "_blank", "noopener,noreferrer");
     if (popup) popup.opener = null;
   });

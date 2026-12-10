@@ -4,6 +4,8 @@
 // reviewDetails() below reads the page object through the same URL index.html loads.
 import { App } from "./script.js";
 import { INCIDENT_KINDS, SCAM_TYPES, THEFT_TYPES, PAYMENT_METHODS, CHANNELS } from "./data.js";
+import { LANGUAGES, t, tIn, formatIdr } from "./i18n.js";
+import { watchProviderErrors } from "./ai-help.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -14,23 +16,40 @@ import { INCIDENT_KINDS, SCAM_TYPES, THEFT_TYPES, PAYMENT_METHODS, CHANNELS } fr
  */
 export class AssistantMount {
   /**
-   * The first chat message once the visitor has a key: what the assistant can do here.
+   * The first chat message once the visitor has a key: what the assistant can do here, in
+   * the active language.
    */
-  static GREETING = "I can help prepare next steps and a report for an online scam or physical theft in Indonesia, explain which of the three demo desks is eligible, and share only after you approve every field sent. The desks are fictional: I cannot contact a real bank or the police. Never share passwords, card details, PINs or one-time codes. For theft, a general incident location is enough.";
+  static get GREETING() {
+    return t("greeting");
+  }
 
   /**
-   * The confirmation dialog's words for each irreversible action. Name each button after
-   * what it does, so that "Cancel" never has two meanings. With no irreversible action,
-   * leave this empty.
+   * The confirmation dialog's words for each irreversible action, in the active language.
+   * Name each button after what it does, so that "Cancel" never has two meanings. With no
+   * irreversible action, leave this empty.
    */
-  static DIALOGS = {
-    share_report: {
-      title: "Share this report with the desk?",
-      sentence: "Only the report fields below are sent to the selected fictional demo desk. Nothing else is shared.",
-      confirm: "Share report",
-      decline: "Don't share",
-    },
-  };
+  static get DIALOGS() {
+    return {
+      share_report: {
+        title: t("dialog.share.title"),
+        sentence: t("dialog.share.sentence"),
+        confirm: t("dialog.share.confirm"),
+        decline: t("dialog.share.decline"),
+      },
+    };
+  }
+
+  /**
+   * Show the assistant's status by its dictionary key. The key stays on the element as
+   * data-i18n, so a language switch rewrites the status that is showing now.
+   *
+   * :param key: The dictionary key of the status.
+   */
+  static showStatus(key) {
+    const status = document.querySelector("#assistant-status");
+    status.setAttribute("data-i18n", key);
+    status.textContent = t(key);
+  }
 
   /**
    * Boot the runtime and report the result in the status line.
@@ -57,16 +76,14 @@ export class AssistantMount {
       const needsKey = !booted.engine.mockLLM
         && !booted.engine.publisherFundedLLM
         && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
-      status.textContent = needsKey
-        ? "Assistant needs your AI provider key. Add it in AI settings."
-        : "Assistant connected to this page.";
+      AssistantMount.showStatus(needsKey ? "status.needsKey" : "status.connected");
       if (!needsKey) {
         AssistantMount.greet();
       }
       return booted.engine;
     } catch (error) {
       // The page must keep working without the assistant.
-      status.textContent = "The assistant could not load. You can still use the page directly.";
+      AssistantMount.showStatus("status.failed");
       status.dataset.state = "error";
       console.error("Assistant startup failed", error);
       return null;
@@ -81,6 +98,21 @@ export class AssistantMount {
     const first = document.querySelector("#ns-msgs .ns-msg.bot");
     if (first) {
       first.textContent = AssistantMount.GREETING;
+    }
+  }
+
+  /**
+   * After a language switch, show the greeting in the new language, but only while it is the
+   * only message in the chat. Once the visitor has written, the conversation stays as it was.
+   */
+  static regreet() {
+    const messages = document.querySelectorAll("#ns-msgs .ns-msg");
+    if (messages.length !== 1 || !messages[0].classList.contains("bot")) {
+      return;
+    }
+    const greetings = LANGUAGES.map((lang) => tIn(lang, "greeting"));
+    if (greetings.includes(messages[0].textContent)) {
+      messages[0].textContent = AssistantMount.GREETING;
     }
   }
 
@@ -104,7 +136,7 @@ export class AssistantMount {
     if (items.length > 1) {
       for (const item of items) {
         if (item.origin === pageOrigin && Object.hasOwn(AssistantMount.DIALOGS, item.action)) {
-          throw new Error(`Nothing ran. "${AssistantMount.DIALOGS[item.action].confirm}" needs its own confirmation, so ask the assistant to do that on its own.`);
+          throw new Error(t("dialog.bundled", {action: AssistantMount.DIALOGS[item.action].confirm}));
         }
       }
     }
@@ -213,37 +245,41 @@ export class AssistantMount {
       }
       const desk = check.desk;
       const report = App.page.reportForDesk(desk.id);
-      const label = (list, id) => (list.find((item) => item.id === id) || {}).label || "Not stated";
+      // The labels and words are in the active language. The values the visitor typed are
+      // shown as they will be sent.
+      const none = t("text.notStated");
+      const label = (list, id) => (list.find((item) => item.id === id) || {}).label || none;
       if (desk.id === "generalpolice") {
         return {
-          "Sent to": `${desk.name}: ${desk.role}. A fictional demonstration, not a real agency.`,
-          "Goes to": new URL(desk.origin).host,
-          "Incident kind": label(INCIDENT_KINDS, report.incidentKind),
-          "Type of stolen property": label(THEFT_TYPES, report.theftType),
-          "Date": report.incidentDate,
-          "Incident location": report.incidentLocation,
-          "Property description": report.propertyDescription,
-          "Identifying numbers or features": report.identifiers || "Not stated",
-          "Suspect or witness details": report.suspectOrWitness || "Not stated",
-          "Estimated value": report.estimatedValueIdr === null ? "Not stated" : `IDR ${new Intl.NumberFormat("en-US").format(report.estimatedValueIdr)}`,
-          "Financial access at risk": report.financialAccessAtRisk ? "Yes" : "No",
-          "What happened": report.narrative,
-          "Not shared": "Your identity, AI key, this chat and any files.",
+          [t("review.sentTo")]: t("review.sentToAgency", {desk: desk.name, role: desk.role}),
+          [t("review.goesTo")]: new URL(desk.origin).host,
+          [t("review.incidentKind")]: label(INCIDENT_KINDS, report.incidentKind),
+          [t("review.theftType")]: label(THEFT_TYPES, report.theftType),
+          [t("review.date")]: report.incidentDate,
+          [t("review.location")]: report.incidentLocation,
+          [t("review.property")]: report.propertyDescription,
+          [t("review.identifiers")]: report.identifiers || none,
+          [t("review.suspect")]: report.suspectOrWitness || none,
+          [t("review.value")]: report.estimatedValueIdr === null ? none : formatIdr(report.estimatedValueIdr),
+          [t("review.financialRisk")]: report.financialAccessAtRisk ? t("text.yes") : t("text.no"),
+          [t("review.whatHappened")]: report.narrative,
+          [t("review.notShared")]: t("review.notSharedValue"),
         };
       }
       return {
-        "Sent to": `${desk.name}: ${desk.role}. A fictional demonstration, not a real agency or bank.`,
-        "Goes to": new URL(desk.origin).host,
-        "Type of scam": label(SCAM_TYPES, report.scamType),
-        "Date": report.incidentDate,
-        "Amount lost": report.amountIdr === null ? "Not stated" : `IDR ${new Intl.NumberFormat("en-US").format(report.amountIdr)}`,
-        "How you paid": label(PAYMENT_METHODS, report.paymentMethod),
-        "Where they contacted you": report.channel ? label(CHANNELS, report.channel) : "Not stated",
-        "Scammer's account or profile": report.scammerIds || "Not stated",
-        "What happened": report.narrative,
-        "Not shared": "Your identity, AI key, this chat and any files.",
+        [t("review.sentTo")]: t("review.sentToAgencyOrBank", {desk: desk.name, role: desk.role}),
+        [t("review.goesTo")]: new URL(desk.origin).host,
+        [t("review.scamType")]: label(SCAM_TYPES, report.scamType),
+        [t("review.date")]: report.incidentDate,
+        [t("review.amount")]: report.amountIdr === null ? none : formatIdr(report.amountIdr),
+        [t("review.howPaid")]: label(PAYMENT_METHODS, report.paymentMethod),
+        [t("review.channel")]: report.channel ? label(CHANNELS, report.channel) : none,
+        [t("review.scammerIds")]: report.scammerIds || none,
+        [t("review.whatHappened")]: report.narrative,
+        [t("review.notShared")]: t("review.notSharedValue"),
       };
-    }    return {};
+    }
+    return {};
   }
 
   /**
@@ -268,7 +304,7 @@ export class AssistantMount {
     dialog.append(heading, sentence);
     const exact = document.createElement("details");
     const exactLabel = document.createElement("summary");
-    exactLabel.textContent = "Technical details";
+    exactLabel.textContent = t("dialog.technical");
     const exactText = document.createElement("pre");
     exactText.textContent = content.exact;
     exact.append(exactLabel, exactText);
@@ -341,7 +377,7 @@ export class AssistantMount {
     const confirmed = await new Promise(AssistantMount.openDialog.bind(null, content));
     if (!confirmed) {
       if (message) {
-        message.textContent = "Nothing was shared.";
+        message.textContent = t("dialog.nothingShared");
         message.setAttribute("data-error", "false");
       }
       return;
@@ -366,6 +402,9 @@ if (typeof window !== "undefined") {
   // The page's own Share buttons ask for the approval card through this event. It is set up
   // before the assistant boots, so the buttons work even if the assistant fails to load.
   document.addEventListener("share-requested", (event) => AssistantMount.shareFromPage(event.detail.desk));
+  // Provider errors in the chat get a short explanation in the visitor's language (ai-help.js).
+  watchProviderErrors(document);
+  document.addEventListener("language-changed", AssistantMount.regreet);
   await AssistantMount.start();
 }
 

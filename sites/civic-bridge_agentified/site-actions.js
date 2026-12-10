@@ -2,6 +2,7 @@
 import { App } from "./script.js";
 import { INCIDENT_KINDS, SCAM_TYPES, THEFT_TYPES, PAYMENT_METHODS, CHANNELS, EVIDENCE } from "./data.js";
 import { DESKS } from "./desks.js";
+import { textIn } from "./i18n.js";
 const ids = (list) => list.map((item) => item.id);
 
 class SiteActions {
@@ -51,7 +52,8 @@ class SiteActions {
 
   static setEvidenceAction() {
     const properties = {};
-    for (const item of EVIDENCE) properties[item.id] = { type: "boolean", description: item.label };
+    // The tool schema stays in English, like the agent's instructions, whatever the page shows.
+    for (const item of EVIDENCE) properties[item.id] = { type: "boolean", description: textIn(item, "label", "en") };
     return {
       name: "set_evidence",
       description: "Call it only when the visitor asks, or says which applicable evidence they have. Marks items in the conditional preparation checklist; pass only changed items. For physical theft this is a non-official checklist and local requirements vary.",

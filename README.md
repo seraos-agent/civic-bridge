@@ -48,6 +48,19 @@ A stolen phone can also flag that financial access may be at risk. Civic Bridge 
 visitor to contact the real bank or payment provider through an official channel, but the physical-
 theft report still routes only to the General Police Desk demo.
 
+## Language, case summary and AI setup help
+
+The interface opens in Indonesian; the sidebar toggle switches to English and the choice is kept in
+this browser. Report payloads, IDs and enum values are identical in both languages. The chat view has
+a live case summary that shows which required details are saved or missing. It shows values only for
+incident kind, subtype and date, never the narrative, location or identifiers. The **Send to a desk**
+button there unlocks only when the case is complete.
+
+The **AI settings** page explains each provider option, including a DashScope key with its Provider URL
+and model. The sidebar shows the provider currently in use, and known provider errors (no balance,
+rejected key, Otari region mismatch, rate limit, unreachable provider, unknown model, missing key) get
+a plain explanation with a link back to AI settings.
+
 ## Conversational intake and manual control
 
 The assistant uses the conversation first. It saves explicit facts before asking for them again. For
@@ -191,7 +204,8 @@ These online-scam channels remain marked unconfirmed in the interface:
 
 | Part | State |
 | --- | --- |
-| Civic Bridge forms, conversational intake, routing, assistant and three admin roles | Built. 31 tests pass |
+| Civic Bridge forms, conversational intake, routing, assistant and three admin roles | Built. 40 tests pass |
+| Indonesian-first UI with English toggle, live case summary, AI setup help and friendly provider errors | Built. Desk sites and the runtime's own panel stay English |
 | Cybercrime and Bank Fraud demo desks | Built. 13 tests each |
 | General Police demo desk | Built. 12 tests pass |
 | Local Qwen `qwen3.8-flash` | Live completion, streaming and tool calling verified |

@@ -22,6 +22,13 @@ import { StubOption } from "./stub_option.mjs";
 import { ScriptedModel } from "./scripted_model.mjs";
 import { deskById } from "../desks.js";
 import { policeStationMapUrl } from "../station-finder.js";
+import { DICTIONARY, LANGUAGES, applyTranslations, getLanguage, setLanguage, t, textIn } from "../i18n.js";
+import { decorateErrorMessage, friendlyProviderError } from "../ai-help.js";
+import { EVIDENCE, INCIDENT_KINDS } from "../data.js";
+
+// The site starts in Indonesian. These tests check the English words, so switch once, before
+// the page loads. Tests of Indonesian switch back to English when they finish.
+setLanguage("en");
 
 const NETWORK_NAME = "civic_bridge";
 const READ_ACTION = "get_case_state";
@@ -1430,6 +1437,476 @@ class AgentifiedSiteTest {
   }
 }
 
+/**
+ * Checks for the Indonesian-first page, the live case summary and the AI provider help.
+ * Each test that switches to Indonesian switches back to English when it ends, so the
+ * English assertions of the other tests still hold.
+ */
+class LanguageAndHelpTest {
+  /**
+   * Dictionary keys that exist only in English on purpose: language names, written in their
+   * own language, and the runtime's own English labels that the help card repeats.
+   */
+  static ENGLISH_ONLY = new Set([
+    "lang.english", "lang.indonesian",
+    "aiHelp.otari.name", "aiHelp.openrouter.name", "aiHelp.google.name", "aiHelp.dashscope.name",
+  ]);
+
+  /**
+   * Run a check in Indonesian and switch back to English afterwards, also when it fails.
+   *
+   * :param check: The async check to run.
+   */
+  static async inIndonesian(check) {
+    setLanguage("id");
+    try {
+      App.page.render();
+      await check();
+    } finally {
+      setLanguage("en");
+      App.page.render();
+    }
+  }
+
+  /**
+   * Every text and attribute value in an element and its children.
+   *
+   * :param element: A StubElement, or a text child.
+   * :return: The strings.
+   */
+  static texts(element) {
+    if (!(element instanceof StubElement)) {
+      return [String(element)];
+    }
+    const found = [element.textContent, ...Object.values(element.attributes)];
+    for (const child of element.children) {
+      found.push(...LanguageAndHelpTest.texts(child));
+    }
+    return found;
+  }
+
+  /**
+   * The descendants of an element that pass a test, depth first.
+   *
+   * :param element: A StubElement.
+   * :param keep: The test.
+   * :return: The matching elements.
+   */
+  static find(element, keep) {
+    const found = [];
+    for (const child of element.children) {
+      if (child instanceof StubElement) {
+        if (keep(child)) {
+          found.push(child);
+        }
+        found.push(...LanguageAndHelpTest.find(child, keep));
+      }
+    }
+    return found;
+  }
+
+  /**
+   * The case summary's parts, as script.js rendered them.
+   *
+   * :return: The region, title, progress, chips by field, buttons by target and hint.
+   */
+  static summary() {
+    const body = document.getElementById("case-summary-body");
+    const chips = {};
+    for (const chip of LanguageAndHelpTest.find(body, (element) => element.getAttribute("class") === "cs-field")) {
+      chips[chip.getAttribute("data-field")] = chip;
+    }
+    const buttons = {};
+    for (const button of LanguageAndHelpTest.find(body, (element) => element.tag === "button")) {
+      buttons[button.getAttribute("data-goto")] = button;
+    }
+    const hint = LanguageAndHelpTest.find(body, (element) => element.getAttribute("class") === "cs-hint")[0];
+    return {
+      region: document.getElementById("case-summary"),
+      title: document.getElementById("case-summary-title"),
+      progress: document.getElementById("case-summary-progress"),
+      body: body,
+      chips: chips,
+      buttons: buttons,
+      hint: hint ? hint.textContent : "",
+    };
+  }
+
+  /**
+   * With nothing saved, the site speaks Indonesian. A saved choice wins, and blocked storage
+   * still works. Each case loads its own copy of i18n.js, so this file's English is untouched.
+   */
+  static async testLanguageDefaultsAndStorage() {
+    assert.deepEqual(LANGUAGES, ["id", "en"]);
+    const fresh = await import("../i18n.js?case=no-storage");
+    assert.equal(fresh.getLanguage(), "id");
+    assert.equal(fresh.t("view.report"), "Laporan");
+
+    globalThis.localStorage = {
+      getItem() {
+        throw new Error("Storage is blocked.");
+      },
+      setItem() {
+        throw new Error("Storage is blocked.");
+      },
+    };
+    try {
+      const blocked = await import("../i18n.js?case=blocked-storage");
+      assert.equal(blocked.getLanguage(), "id");
+      assert.equal(blocked.setLanguage("en"), "en");
+      assert.equal(blocked.getLanguage(), "en");
+    } finally {
+      delete globalThis.localStorage;
+    }
+
+    const storage = new MemoryStorage();
+    storage.setItem("civic-bridge-lang", "en");
+    globalThis.localStorage = storage;
+    try {
+      const saved = await import("../i18n.js?case=saved-choice");
+      assert.equal(saved.getLanguage(), "en");
+      saved.setLanguage("id");
+      assert.equal(storage.getItem("civic-bridge-lang"), "id");
+      assert.equal(saved.setLanguage("fr"), "id", "An unknown language keeps the current one.");
+    } finally {
+      delete globalThis.localStorage;
+    }
+    assert.equal(getLanguage(), "en", "The other copies changed this file's language.");
+  }
+
+  /** t() fills {name} placeholders, falls back to English and then to the key. */
+  static async testTranslateInterpolatesAndFallsBack() {
+    await LanguageAndHelpTest.inIndonesian(async () => {
+      assert.equal(t("summary.stillNeeded", {fields: "tanggal"}), "Masih perlu: tanggal.");
+      assert.equal(t("desk.alreadyShared", {desk: "Cybercrime Desk (Demo)"}), "Laporan ini sudah dibagikan ke Cybercrime Desk (Demo) (referensi {reference}).", "A placeholder without a value stays as written.");
+      assert.ok(!Object.hasOwn(DICTIONARY.id, "lang.english"));
+      assert.equal(t("lang.english"), "English", "A key missing in Indonesian uses the English text.");
+      assert.equal(t("no.such.key"), "no.such.key");
+    });
+    assert.equal(t("summary.stillNeeded", {fields: "date"}), "Still needed: date.");
+  }
+
+  /**
+   * Every English string has an Indonesian one, except the deliberate English-only keys.
+   * The Indonesian text written in index.html is the dictionary's, element by element, and
+   * every key the page names exists.
+   */
+  static async testDictionaryIsCompleteAndMatchesThePage() {
+    for (const key of Object.keys(DICTIONARY.en)) {
+      if (!LanguageAndHelpTest.ENGLISH_ONLY.has(key)) {
+        assert.ok(Object.hasOwn(DICTIONARY.id, key), `i18n.js has no Indonesian text for "${key}".`);
+      }
+    }
+    for (const key of Object.keys(DICTIONARY.id)) {
+      assert.ok(Object.hasOwn(DICTIONARY.en, key), `i18n.js has Indonesian text for "${key}" but no English text.`);
+    }
+    const indonesian = (key) => DICTIONARY.id[key] ?? DICTIONARY.en[key];
+    const page = await readFile(new URL("../index.html", import.meta.url), "utf8");
+    assert.match(page, /<html lang="id"/);
+    // data-i18n replaces the element's text, so it may only sit on an element with text alone.
+    const named = [...page.matchAll(/\sdata-i18n="([^"]+)"/g)].length;
+    const plain = [...page.matchAll(/<([a-z0-9]+)\b[^>]*\sdata-i18n="([^"]+)"[^>]*>([^<]*)<\/\1>/g)];
+    assert.equal(plain.length, named, "An element with data-i18n holds other elements, which a language switch would erase.");
+    for (const [, , key, text] of plain) {
+      assert.ok(Object.hasOwn(DICTIONARY.en, key), `index.html names the unknown key "${key}".`);
+      assert.equal(text.replace(/\s+/g, " ").trim(), indonesian(key), `index.html's text for "${key}" is not the dictionary's.`);
+    }
+    const attributes = {"data-i18n-placeholder": "placeholder", "data-i18n-aria-label": "aria-label", "data-i18n-title": "title", "data-i18n-prompt": "data-prompt"};
+    for (const tag of page.matchAll(/<[a-z][^>]*>/g)) {
+      const values = Object.fromEntries([...tag[0].matchAll(/\s([\w-]+)="([^"]*)"/g)].map((match) => [match[1], match[2]]));
+      for (const [marker, target] of Object.entries(attributes)) {
+        if (values[marker]) {
+          assert.ok(Object.hasOwn(DICTIONARY.en, values[marker]), `index.html names the unknown key "${values[marker]}".`);
+          assert.equal(values[target], indonesian(values[marker]), `index.html's ${target} for "${values[marker]}" is not the dictionary's.`);
+        }
+      }
+    }
+  }
+
+  /** applyTranslations() writes text, placeholder, aria-label, title and chip prompts. */
+  static async testApplyTranslationsWritesEveryKind() {
+    const make = (tag, attribute, key) => {
+      const element = new StubElement(tag);
+      element.setAttribute(attribute, key);
+      return element;
+    };
+    const label = make("span", "data-i18n", "view.report");
+    const input = make("input", "data-i18n-placeholder", "station.placeholder");
+    const nav = make("nav", "data-i18n-aria-label", "nav.label");
+    const frame = make("iframe", "data-i18n-title", "role.bankfraud.frame");
+    const chip = make("button", "data-i18n-prompt", "chip.report.prompt");
+    const root = new StubElement("root");
+    root.provide("[data-i18n]", [label]);
+    root.provide("[data-i18n-placeholder]", [input]);
+    root.provide("[data-i18n-aria-label]", [nav]);
+    root.provide("[data-i18n-title]", [frame]);
+    root.provide("[data-i18n-prompt]", [chip]);
+    await LanguageAndHelpTest.inIndonesian(async () => {
+      applyTranslations(root);
+      assert.equal(label.textContent, "Laporan");
+      assert.equal(input.getAttribute("placeholder"), "Contoh: Sleman, Yogyakarta");
+      assert.equal(nav.getAttribute("aria-label"), "Halaman");
+      assert.equal(frame.getAttribute("title"), "Kotak masuk admin Bank Fraud Desk (Demo)");
+      assert.match(chip.getAttribute("data-prompt"), /^Tiga hari lalu saya membayar 500\.000 rupiah/);
+    });
+    applyTranslations(root);
+    assert.equal(label.textContent, "Report");
+    assert.equal(input.getAttribute("placeholder"), "Example: Sleman, Yogyakarta");
+    assert.equal(chip.getAttribute("data-prompt"), "Three days ago I paid 500,000 rupiah by bank transfer to an Instagram seller who never sent my order. Write my report.");
+  }
+
+  /**
+   * In Indonesian the report, the field names and the dialog read in Indonesian, while the
+   * draft, ids, desk routing and the payloads sent to a desk are exactly the same.
+   */
+  static async testIndonesianTextKeepsIdsAndPayloads() {
+    App.page.clearDraft();
+    assert.equal(App.page.updateDraft(THEFT_DRAFT).ok, true);
+    const english = {
+      theft: App.page.reportForDesk("generalpolice"),
+      state: App.page.getState(),
+      desks: App.page.listDesks().map((desk) => [desk.id, desk.eligible]),
+    };
+    await LanguageAndHelpTest.inIndonesian(async () => {
+      const text = App.page.generateReportText();
+      assert.match(text, /^LAPORAN PENCURIAN FISIK \(DRAFT\)/);
+      assert.match(text, /Alat independen, bukan formulir resmi\./);
+      assert.match(text, /Jenis barang yang dicuri: Motor/);
+      assert.match(text, /Perkiraan nilai: Rp 25\.000\.000/);
+      assert.match(text, /Akses keuangan berisiko: Ya/);
+      assert.equal(document.getElementById("report-preview").textContent, text);
+      assert.deepEqual(App.page.reportForDesk("generalpolice"), english.theft);
+      const state = App.page.getState();
+      assert.deepEqual(state.draft, english.state.draft);
+      assert.deepEqual(state.missingFields, english.state.missingFields);
+      assert.deepEqual(state.evidence.map((item) => item.id), english.state.evidence.map((item) => item.id));
+      assert.deepEqual(state.steps.map((step) => step.id), english.state.steps.map((step) => step.id));
+      assert.equal(state.steps[0].title, "Pindah ke tempat aman dan hubungi 110 atau 112 bila perlu");
+      assert.deepEqual(App.page.listDesks().map((desk) => [desk.id, desk.eligible]), english.desks);
+      assert.equal(App.page.listDesks()[0].ineligibleReason, "Laporan pencurian fisik hanya bisa dikirim ke General Police Desk.");
+      // The assistant's tool schema stays in English, like its instructions.
+      const registry = await AgentifiedSiteTest.registry();
+      const evidence = registry.catalog(AgentifiedSiteTest.scope()).find((entry) => entry.name === "set_evidence");
+      assert.equal(evidence.inputSchema.properties.have.properties.chat_screenshots.description, "Screenshots of the conversation");
+      assert.equal(textIn(EVIDENCE[0], "label", "id"), "Tangkapan layar percakapan");
+
+      // Required-field names in the page's messages, while the field ids stay the same.
+      App.page.updateDraft({incidentLocation: "", propertyDescription: ""});
+      assert.deepEqual(App.page.missingFields(), ["incidentLocation", "propertyDescription"]);
+      assert.equal(document.getElementById("submit-note").textContent, "Masih perlu: lokasi kejadian, deskripsi barang. Isi di halaman Detail, atau ceritakan ke asisten.");
+      assert.equal(document.getElementById("report-share-note").textContent, "Lengkapi detail wajib ini sebelum membuka Kirim ke desk: lokasi kejadian, deskripsi barang.");
+      assert.equal(document.getElementById("progress-label").textContent, "4/6 detail");
+      assert.deepEqual(App.page.checkSubmit(), {
+        ok: false,
+        reason: "Isi dulu lokasi kejadian secara umum; jangan berikan lebih dari yang diperlukan.",
+        field: "incidentLocation",
+        missingFields: ["incidentLocation", "propertyDescription"],
+      });
+
+      App.page.clearDraft();
+      assert.equal(App.page.updateDraft(VALID_DRAFT).ok, true);
+      assert.match(App.page.generateReportText(), /^LAPORAN PENIPUAN ONLINE \(DRAFT\)/);
+      assert.match(App.page.generateReportText(), /Jumlah kerugian: Rp 500\.000/);
+      english.scam = App.page.reportForDesk("cybercrime");
+      const content = AssistantMount.dialogContent({
+        action: IRREVERSIBLE_ACTION,
+        origin: BASE,
+        effect: "irreversible",
+        arguments: {desk: "cybercrime", expectedVersion: App.page.version},
+      });
+      assert.equal(content.title, "Bagikan laporan ini ke desk?");
+      assert.equal(content.confirm, "Bagikan laporan");
+      assert.equal(content.details["Jenis penipuan"], "Belanja online (sudah bayar, barang tidak datang)");
+      assert.equal(content.details["Jumlah kerugian"], "Rp 500.000");
+      assert.equal(content.details["Tidak dibagikan"], "Identitas Anda, kunci AI, percakapan ini, dan file apa pun.");
+      assert.ok(content.exact.startsWith(`${IRREVERSIBLE_ACTION} on ${BASE} (irreversible)\n`), "The exact call changed with the language.");
+      assert.ok(content.exact.includes("\"desk\": \"cybercrime\""), "The exact call keeps the desk id.");
+    });
+    assert.deepEqual(App.page.reportForDesk("cybercrime"), english.scam, "The scam payload changed with the language.");
+    assert.match(App.page.generateReportText(), /^ONLINE SCAM REPORT \(DRAFT\)/);
+  }
+
+  /**
+   * The case summary shows the empty state, then saved and missing fields of a partly filled
+   * theft case without its free text, with Send locked, and then a complete case with Send open.
+   */
+  static async testCaseSummaryShowsProgressWithoutPrivateText() {
+    const location = "Jalan Rahasia 12, depan rumah saya";
+    const narrative = "Motor saya hilang dari parkiran ketika saya sedang bekerja di kantor.";
+    const property = "Motor hitam 2024 dengan goresan biru di sisi kiri.";
+    App.page.clearDraft();
+    await LanguageAndHelpTest.inIndonesian(async () => {
+      let summary = LanguageAndHelpTest.summary();
+      assert.equal(summary.region.getAttribute("data-empty"), "true");
+      assert.equal(summary.title.textContent, "Belum ada kasus. Ceritakan apa yang terjadi, atau isi semua detail sekaligus.");
+      assert.equal(summary.progress.hidden, true);
+      assert.deepEqual(Object.keys(summary.buttons), ["details"]);
+      assert.deepEqual(Object.keys(summary.chips), []);
+
+      assert.equal(App.page.updateDraft({incidentKind: "physical_theft", theftType: "motorcycle", incidentLocation: location, narrative: narrative}).ok, true);
+      summary = LanguageAndHelpTest.summary();
+      assert.equal(summary.region.getAttribute("data-empty"), "false");
+      assert.equal(summary.region.getAttribute("data-ready"), "false");
+      assert.equal(summary.title.textContent, "Pencurian fisik · Motor");
+      assert.equal(summary.progress.hidden, false);
+      assert.equal(summary.progress.textContent, "4/6");
+      assert.equal(summary.progress.getAttribute("aria-label"), "4 dari 6 detail wajib tersimpan");
+      const states = Object.fromEntries(Object.entries(summary.chips).map(([field, chip]) => [field, chip.getAttribute("data-state")]));
+      assert.deepEqual(states, {
+        incidentKind: "saved", theftType: "saved", incidentDate: "missing",
+        incidentLocation: "saved", propertyDescription: "missing", narrative: "saved",
+      });
+      const chipText = (field) => LanguageAndHelpTest.find(summary.chips[field], (element) => element.getAttribute("class") === "cs-name")[0].textContent;
+      assert.equal(chipText("incidentKind"), "Jenis kejadian: Pencurian fisik");
+      assert.equal(chipText("theftType"), "Jenis barang yang dicuri: Motor");
+      assert.equal(chipText("incidentLocation"), "Lokasi kejadian", "A saved location shows its name only.");
+      assert.equal(chipText("narrative"), "Apa yang terjadi");
+      assert.equal(summary.hint, "Masih perlu: tanggal, deskripsi barang.");
+      assert.equal(summary.buttons.details.textContent, "Lihat detail");
+      assert.equal(summary.buttons.send.textContent, "Kirim ke desk");
+      assert.equal(summary.buttons.send.disabled, true);
+      assert.equal(summary.buttons.send.getAttribute("aria-disabled"), "true");
+      const shown = [summary.title, summary.progress, summary.body].flatMap(LanguageAndHelpTest.texts).join("\n");
+      assert.ok(!shown.includes("Jalan Rahasia"), "The summary shows the incident location.");
+      assert.ok(!shown.includes("parkiran"), "The summary shows the narrative.");
+
+      assert.equal(App.page.updateDraft({incidentDate: "2026-01-16", propertyDescription: property}).ok, true);
+      summary = LanguageAndHelpTest.summary();
+      assert.equal(summary.region.getAttribute("data-ready"), "true");
+      assert.equal(summary.progress.textContent, "6/6");
+      assert.equal(chipText("incidentDate"), "Tanggal: 16 Jan 2026");
+      assert.equal(summary.hint, "Kasus Anda siap dikirim ke desk demo.");
+      assert.equal(summary.buttons.send.disabled, false);
+      assert.equal(summary.buttons.send.getAttribute("aria-disabled"), "false");
+      assert.equal(summary.buttons.send.getAttribute("disabled"), null);
+      const complete = [summary.title, summary.progress, summary.body].flatMap(LanguageAndHelpTest.texts).join("\n");
+      for (const secret of [location, narrative, property]) {
+        assert.ok(!complete.includes(secret), `The summary shows "${secret}".`);
+      }
+    });
+    // Back in English, the summary follows.
+    const summary = LanguageAndHelpTest.summary();
+    assert.equal(summary.title.textContent, "Physical theft · Motorcycle");
+    assert.equal(summary.buttons.send.textContent, "Send to a desk");
+    assert.equal(textIn(INCIDENT_KINDS[1], "label", "id"), "Pencurian fisik");
+    App.page.clearDraft();
+  }
+
+  /**
+   * Known provider errors get a title and advice in each language, and each advice ends by
+   * pointing to AI settings. Other messages get nothing.
+   */
+  static async testFriendlyProviderErrors() {
+    const cases = [
+      ["⚠ 402 status code (no body)", "balance"],
+      ["⚠ Error: insufficient_funds for this request", "balance"],
+      ["⚠ 401 Incorrect API key provided: sk-abc…wxyz.", "key"],
+      ["⚠ 403 Forbidden", "key"],
+      ["⚠ Error: invalid api key", "key"],
+      ["⚠ 421 status code (no body)", "region"],
+      ["⚠ 429 Rate limit exceeded. Try again later.", "rate"],
+      ["⚠ TypeError: Failed to fetch", "network"],
+      ["⚠ Couldn’t connect to the AI router at api.example.com. Check that the URL is correct, the service is running, and it allows browser requests from https://site.example (CORS).", "network"],
+      ["⚠ NetworkError when attempting to fetch resource.", "network"],
+      ["Model \"qwen-max\" is not published by this upstream. Available: qwen3.8-flash, qwen-plus.", "model"],
+      ["⚠ An AI provider key is required for api.otari.ai. Open ⚙ AI model settings, paste your key, then select Save and start.", "noKey"],
+    ];
+    for (const lang of LANGUAGES) {
+      const settings = DICTIONARY[lang]["view.settings"];
+      for (const [text, kind] of cases) {
+        const help = friendlyProviderError(text, lang);
+        assert.ok(help, `No help for "${text}" in ${lang}.`);
+        assert.equal(help.kind, kind, text);
+        assert.equal(help.title, DICTIONARY[lang][`error.${kind}.title`]);
+        assert.equal(help.advice, DICTIONARY[lang][`error.${kind}.advice`]);
+        const lastSentence = help.advice.split(/(?<=\.)\s+/).at(-1);
+        assert.ok(lastSentence.includes(settings), `The ${kind} advice in ${lang} does not end by pointing to ${settings}.`);
+      }
+      assert.match(friendlyProviderError("⚠ 402", lang).advice, /otari\.ai/);
+      const region = friendlyProviderError("⚠ 421", lang).advice;
+      assert.ok(region.includes("otk_v1_eu_") && region.includes("https://eu.api.otari.ai/api/v1"));
+      for (const unrelated of ["⚠ Your API key is ready. Select Save and start before sending a request.", "Your report reference is CCD-20264021-001.", "", undefined]) {
+        assert.equal(friendlyProviderError(unrelated, lang), null, `"${unrelated}" got help.`);
+      }
+    }
+    assert.equal(friendlyProviderError("⚠ 402").title, "Your AI provider balance is used up", "The active language is the default.");
+    assert.equal(friendlyProviderError("⚠ 402", "id").title, "Saldo di penyedia AI Anda habis");
+    assert.equal(friendlyProviderError("⚠ 429", "id").title, "Terlalu banyak permintaan");
+  }
+
+  /**
+   * A provider error in the chat gets one help block after the runtime's text, with a button
+   * to AI settings and the original text under "Detail teknis". Other messages get none.
+   */
+  static async testErrorHelpIsAddedOnceAfterTheRuntimeText() {
+    const original = "⚠ 402 status code (no body)";
+    const message = new StubElement("div");
+    message.textContent = original;
+    assert.equal(decorateErrorMessage(message, document, "id"), true);
+    assert.equal(decorateErrorMessage(message, document, "id"), false, "A second scan added help again.");
+    assert.equal(message.textContent, original, "The runtime's text changed.");
+    assert.equal(message.getAttribute("data-cb-help"), "shown");
+    assert.equal(message.children.length, 1);
+    const block = message.children[0];
+    assert.equal(block.getAttribute("class"), "cb-error-help");
+    assert.equal(block.children[0].textContent, "Saldo di penyedia AI Anda habis");
+    const button = LanguageAndHelpTest.find(block, (element) => element.tag === "button")[0];
+    assert.equal(button.getAttribute("data-goto"), "settings");
+    assert.equal(button.textContent, "Buka Pengaturan AI");
+    const details = LanguageAndHelpTest.find(block, (element) => element.tag === "details")[0];
+    assert.equal(details.children[0].textContent, "Detail teknis");
+    assert.equal(details.children[1].textContent, original);
+
+    const other = new StubElement("div");
+    other.textContent = "⚠ Your API key is ready. Select Save and start before sending a request.";
+    assert.equal(decorateErrorMessage(other, document, "en"), false);
+    assert.equal(other.getAttribute("data-cb-help"), "none");
+    assert.equal(other.children.length, 0);
+    const answer = new StubElement("div");
+    answer.textContent = "Error 402 is a payment error.";
+    assert.equal(decorateErrorMessage(answer, document, "en"), false, "A normal answer got help.");
+    assert.equal(answer.getAttribute("data-cb-help"), null);
+  }
+
+  /**
+   * The ids that site.js, ai-help.js, script.js and station-finder.js look up exist in
+   * index.html, and the new regions sit where the features need them.
+   */
+  static async testNewIdsExistInThePage() {
+    const page = await readFile(new URL("../index.html", import.meta.url), "utf8");
+    for (const file of ["site.js", "ai-help.js", "script.js", "station-finder.js"]) {
+      const source = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
+      const ids = [
+        ...source.matchAll(/getElementById\("([^"]+)"\)/g),
+        ...source.matchAll(/querySelector\("#([\w-]+)"\)/g),
+        ...source.matchAll(/byId\("([^"]+)"\)/g),
+      ].map((match) => match[1]);
+      for (const id of ids) {
+        if (!id.startsWith("ns-")) {
+          assert.ok(page.includes(`id="${id}"`), `${file} looks up #${id}, which index.html does not have.`);
+        }
+      }
+    }
+    for (const id of ["lang-toggle", "lang-label", "nav-ai-provider", "case-summary", "case-summary-toggle", "case-summary-body", "ai-setup-help"]) {
+      assert.ok(page.includes(`id="${id}"`), `index.html has no #${id}.`);
+    }
+    const assistant = /<section id="assistant"[\s\S]*?<div id="agent-app">/.exec(page);
+    assert.ok(assistant && assistant[0].includes('id="case-summary"'), "The case summary is not in the assistant section before #agent-app.");
+    assert.match(page, /<section id="case-summary"[^>]*role="region"[^>]*aria-live="polite"[^>]*data-i18n-aria-label="summary.region"/);
+    assert.match(page, /id="case-summary-toggle"[^>]*aria-expanded="true"/);
+    assert.ok(page.indexOf('id="ai-setup-help"') < page.indexOf('data-ns-slot="settings"'), "The AI setup help is not above the runtime's settings.");
+    assert.match(page, /id="lang-label" lang="en">English</, "In Indonesian the toggle names English.");
+    const help = /<section id="ai-setup-help"[\s\S]*?<\/section>/.exec(page)[0];
+    for (const needed of ["https://dashscope-intl.aliyuncs.com/compatible-mode/v1", "qwen3.8-flash", "otari.ai", "Connect with OpenRouter", "Google AI Studio"]) {
+      assert.ok(help.includes(needed), `The AI setup help does not mention ${needed}.`);
+    }
+    // Buttons that render() or the error help add later still open their page.
+    const shell = await readFile(new URL("../shell.js", import.meta.url), "utf8");
+    assert.match(shell, /delegateGoto\(byId\("case-summary"\), "\[data-goto\]"\)/);
+    assert.match(shell, /delegateGoto\(byId\("agent-app"\), "\.cb-error-help \[data-goto\]"\)/);
+  }
+}
+
 test("network is valid, has no demo mode and keeps its grounding and partner rules", AgentifiedSiteTest.testNetworkIsValid);
 test("agentTools are local-only page actions or shared bridge actions, with no TODO left", AgentifiedSiteTest.testActionsMatchManifest);
 test("a shared write lists exact callers, never \"*\"", AgentifiedSiteTest.testSharedWritesListExactCallers);
@@ -1454,6 +1931,15 @@ test("shell.js parses and the ids it looks up exist", AgentifiedSiteTest.testShe
 test("incident-kind switching clears incompatible fields and updates dynamic progress", AgentifiedSiteTest.testIncidentSwitchClearsIncompatibleFields);
 test("desk eligibility matrix is deterministic and enforced before transport", AgentifiedSiteTest.testEligibilityMatrixAndEnforcement);
 test("a stolen motorcycle uses exact theft confirmation, payload and GPD status", AgentifiedSiteTest.testStolenMotorcycleFlow);
+test("the language defaults to Indonesian and survives blocked storage", LanguageAndHelpTest.testLanguageDefaultsAndStorage);
+test("t() fills placeholders and falls back to English, then the key", LanguageAndHelpTest.testTranslateInterpolatesAndFallsBack);
+test("the dictionary is complete and index.html carries its Indonesian text", LanguageAndHelpTest.testDictionaryIsCompleteAndMatchesThePage);
+test("applyTranslations writes text, placeholders, labels, titles and prompts", LanguageAndHelpTest.testApplyTranslationsWritesEveryKind);
+test("Indonesian text keeps ids, routing and desk payloads unchanged", LanguageAndHelpTest.testIndonesianTextKeepsIdsAndPayloads);
+test("the case summary shows progress without private text and locks Send until ready", LanguageAndHelpTest.testCaseSummaryShowsProgressWithoutPrivateText);
+test("provider errors map to friendly help in both languages", LanguageAndHelpTest.testFriendlyProviderErrors);
+test("a provider error gets one help block after the runtime's text", LanguageAndHelpTest.testErrorHelpIsAddedOnceAfterTheRuntimeText);
+test("the ids the new features use exist in index.html", LanguageAndHelpTest.testNewIdsExistInThePage);
 // These change the page state, so they run last.
 test("a share sends only the report and the real desk code accepts it", AgentifiedSiteTest.testShareSendsOnlyTheReportAndTheDeskAcceptsIt);
 test("the same version is not shared twice with a desk", AgentifiedSiteTest.testSameVersionIsNotSharedTwice);
