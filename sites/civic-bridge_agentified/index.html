@@ -4,10 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark light" />
-    <title>Civic Bridge: what to do after an online scam in Indonesia</title>
+    <title>Civic Bridge: prepare an incident report in Indonesia</title>
     <meta
       name="description"
-      content="An independent AI guide for people in Indonesia who were scammed online. Get your next steps and a clear report to take to your bank and the authorities."
+      content="An independent AI guide for online scams and physical theft in Indonesia. Prepare next steps and a report for official channels."
     />
     <link rel="icon" href="assets/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="assets/favicon.png" />
@@ -48,7 +48,7 @@
           <p class="nav-label">My case</p>
           <button type="button" class="nav-item" data-nav="details">
             <svg class="icon"><use href="#i-form" /></svg><span>Details</span>
-            <span class="nav-count" id="nav-count">0/4</span>
+            <span class="nav-count" id="nav-count">0/1</span>
           </button>
           <button type="button" class="nav-item" data-nav="steps">
             <svg class="icon"><use href="#i-steps" /></svg><span>Next steps</span>
@@ -69,6 +69,9 @@
           </button>
           <button type="button" class="nav-item" data-nav="role-bankfraud">
             <svg class="icon"><use href="#i-role" /></svg><span>Bank admin (demo)</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="role-generalpolice">
+            <svg class="icon"><use href="#i-role" /></svg><span>General police admin (demo)</span>
           </button>
         </nav>
 
@@ -95,8 +98,8 @@
           </button>
           <h1 id="view-title" tabindex="-1">Assistant</h1>
           <button type="button" class="case-chip" id="case-chip" aria-label="My case progress. Open it.">
-            <progress id="progress-bar" max="4" value="0" aria-hidden="true"></progress>
-            <span id="progress-label">0/4 details</span>
+            <progress id="progress-bar" max="1" value="0" aria-hidden="true"></progress>
+            <span id="progress-label">0/1 details</span>
           </button>
           <a class="emergency" href="tel:110" aria-label="Emergency: call 110 for police or 112 for national emergency">
             <span class="pulse" aria-hidden="true"></span>
@@ -142,7 +145,8 @@
 
             <div class="suggestions" id="suggestions" aria-label="Try asking">
               <button type="button" class="chip" data-prompt="Someone on WhatsApp convinced me to send money for a fake investment. What should I do first?">I sent money to a fake investment</button>
-              <button type="button" class="chip" data-prompt="What evidence should I collect before I report an online scam?">What evidence should I keep?</button>
+              <button type="button" class="chip" data-prompt="My motorcycle was stolen. Help me prepare the details and next steps without asking for more location information than needed.">My motorcycle was stolen</button>
+              <button type="button" class="chip" data-prompt="What evidence should I collect before I report an incident?">What evidence should I keep?</button>
               <button type="button" class="chip" data-prompt="Three days ago I paid 500,000 rupiah by bank transfer to an Instagram seller who never sent my order. Write my report.">Write my report</button>
             </div>
             <p class="fineprint">
@@ -157,46 +161,91 @@
               <h2 id="h-details">Details</h2>
               <p class="hint">What happened. Stays in this browser tab, nothing is stored on a server.</p>
               <div class="grid">
-                <div class="field">
-                  <label for="scam-type">Type of scam</label>
-                  <select id="scam-type"></select>
+                <div class="field wide">
+                  <label for="incident-kind">Incident kind</label>
+                  <select id="incident-kind"></select>
                 </div>
                 <div class="field">
                   <label for="incident-date">Date it happened</label>
                   <input id="incident-date" type="date" />
                 </div>
-                <div class="field wide">
-                  <label for="payment-method">How did you pay?</label>
-                  <select id="payment-method"></select>
-                </div>
-                <div class="field wide">
-                  <label for="narrative">What happened, in order</label>
-                  <textarea
-                    id="narrative"
-                    rows="6"
-                    maxlength="2000"
-                    placeholder="Start from the first message. Who contacted you, what they promised, what you paid."
-                  ></textarea>
-                </div>
               </div>
 
-              <details class="more">
-                <summary>Add more details (optional)</summary>
+              <section id="scam-fields" hidden>
                 <div class="grid">
                   <div class="field">
-                    <label for="amount">Amount lost (IDR)</label>
-                    <input id="amount" type="number" inputmode="numeric" min="0" step="1" placeholder="1500000" />
+                    <label for="scam-type">Type of scam</label>
+                    <select id="scam-type"></select>
                   </div>
                   <div class="field">
-                    <label for="channel">Where they contacted you</label>
-                    <select id="channel"></select>
-                  </div>
-                  <div class="field wide">
-                    <label for="scammer-ids">Scammer's account, phone number or profile</label>
-                    <input id="scammer-ids" type="text" maxlength="500" autocomplete="off" />
+                    <label for="payment-method">How did you pay?</label>
+                    <select id="payment-method"></select>
                   </div>
                 </div>
-              </details>
+                <details class="more">
+                  <summary>Add scam details (optional)</summary>
+                  <div class="grid">
+                    <div class="field">
+                      <label for="amount">Amount lost (IDR)</label>
+                      <input id="amount" type="number" inputmode="numeric" min="0" max="10000000000000" step="1" placeholder="1500000" />
+                    </div>
+                    <div class="field">
+                      <label for="channel">Where they contacted you</label>
+                      <select id="channel"></select>
+                    </div>
+                    <div class="field wide">
+                      <label for="scammer-ids">Scammer's account, phone number or profile</label>
+                      <input id="scammer-ids" type="text" maxlength="500" autocomplete="off" />
+                    </div>
+                  </div>
+                </details>
+              </section>
+
+              <section id="theft-fields" hidden>
+                <div class="grid">
+                  <div class="field">
+                    <label for="theft-type">Type of stolen property</label>
+                    <select id="theft-type"></select>
+                  </div>
+                  <div class="field wide">
+                    <label for="incident-location">Incident location</label>
+                    <input id="incident-location" type="text" maxlength="300" autocomplete="off" />
+                    <span class="hint">A general location is enough. Do not disclose more than needed.</span>
+                  </div>
+                  <div class="field wide">
+                    <label for="property-description">Property description</label>
+                    <textarea id="property-description" rows="4" maxlength="1000" placeholder="Make, model, colour and distinguishing features."></textarea>
+                  </div>
+                </div>
+                <details class="more">
+                  <summary>Add theft details (optional)</summary>
+                  <div class="grid">
+                    <div class="field wide">
+                      <label for="identifiers">Identifying numbers or features</label>
+                      <textarea id="identifiers" rows="3" maxlength="500" placeholder="Plate, frame, engine, serial or IMEI number, if available."></textarea>
+                    </div>
+                    <div class="field wide">
+                      <label for="suspect-witness">Suspect or witness details</label>
+                      <textarea id="suspect-witness" rows="3" maxlength="500"></textarea>
+                    </div>
+                    <div class="field">
+                      <label for="estimated-value">Estimated value (IDR)</label>
+                      <input id="estimated-value" type="number" inputmode="numeric" min="0" max="10000000000000" step="1" />
+                    </div>
+                    <div class="field check">
+                      <input id="financial-risk" type="checkbox" />
+                      <label for="financial-risk">The stolen property may expose bank or payment access</label>
+                    </div>
+                  </div>
+                </details>
+              </section>
+
+              <div class="grid">
+                <div class="field wide">
+                  <label for="narrative">What happened, in order</label>
+                  <textarea id="narrative" rows="6" maxlength="2000" placeholder="Describe what happened in chronological order."></textarea>
+                </div>
+              </div>
               <p id="form-status" role="status" aria-live="polite" data-error="false"></p>
               <div class="page-next">
                 <button type="button" class="button primary" data-goto="steps">See next steps <svg class="icon"><use href="#i-arrow" /></svg></button>
@@ -220,7 +269,7 @@
           <section id="view-evidence" class="view page" data-view="evidence" aria-labelledby="h-evidence" hidden>
             <div class="page-inner">
               <h2 id="h-evidence">Evidence</h2>
-              <p class="hint">Tick what you already have. Do not delete anything.</p>
+              <p id="evidence-note" class="hint">Tick what you already have. Do not delete anything.</p>
               <div id="evidence-list" class="checks"></div>
               <div class="page-next">
                 <button type="button" class="button primary" data-goto="report">Build my report <svg class="icon"><use href="#i-arrow" /></svg></button>
@@ -241,8 +290,8 @@
               </div>
               <p id="submit-note" class="hint"></p>
               <p class="page-foot">
-                Reference data last checked 6 December 2026. Civic Bridge cannot send reports, recover
-                money or give legal advice.
+                Reference data last checked 10 December 2026. Civic Bridge cannot send official reports,
+                recover property or money, or give legal advice.
               </p>
             </div>
           </section>
@@ -252,8 +301,8 @@
             <div class="page-inner">
               <h2 id="h-send">Send to desks</h2>
               <p class="hint">
-                Share your report with a demo desk. Both desks are fictional demonstrations: nothing
-                reaches a real agency or bank. You see exactly what is sent before it goes, and nothing
+                Share your report with an eligible demo desk. All three desks are fictional demonstrations:
+                nothing reaches a real agency or bank. You see exactly what is sent before it goes, and nothing
                 is sent until you approve.
               </p>
               <div id="desk-list" class="desk-list"></div>
@@ -287,6 +336,17 @@
               <button type="button" class="button" data-goto="chat">Back to citizen</button>
             </div>
             <iframe class="role-frame" id="role-frame-bankfraud" title="Bank Fraud Desk (Demo) admin inbox"></iframe>
+          </section>
+
+          <section id="view-role-generalpolice" class="view role" data-view="role-generalpolice" aria-labelledby="h-role-generalpolice" hidden>
+            <div class="role-bar">
+              <div>
+                <h2 id="h-role-generalpolice">General police admin (demo)</h2>
+                <p class="hint">Demo role. You see the General Police Desk's inbox as its admin. Physical-theft reports you share appear here.</p>
+              </div>
+              <button type="button" class="button" data-goto="chat">Back to citizen</button>
+            </div>
+            <iframe class="role-frame" id="role-frame-generalpolice" title="General Police Desk (Demo) admin inbox"></iframe>
           </section>
         </div>
       </div>

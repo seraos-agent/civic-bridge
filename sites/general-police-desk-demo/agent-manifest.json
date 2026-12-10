@@ -1,0 +1,79 @@
+{
+  "brand": "General Police Desk (Demo)",
+  "networks": [
+    {
+      "name": "general_police_desk",
+      "front_man": "general_police_desk_assistant",
+      "hocon": "./general_police_desk.network.json",
+      "description": "A fictional general police front desk with public preparation guidance for physical-theft reports, especially stolen motorcycles. It is not the police and reaches no real agency.",
+      "tags": [
+        "agentified-website",
+        "civic",
+        "demo",
+        "indonesia",
+        "physical-theft"
+      ],
+      "sample_queries": [
+        "What should I prepare to report a stolen motorcycle?",
+        "What should I do if a theft is happening now?",
+        "How does this fictional desk handle a demo report?",
+        "Is this the real police?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "general_police_desk",
+    "front_man": "general_police_desk_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1d4ed8"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "general_police_desk",
+        "front_man": "general_police_desk_assistant",
+        "aliases": [
+          "general_police_desk",
+          "general_police_desk_assistant"
+        ],
+        "url": "general_police_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_filing_requirements"
+    ]
+  }
+}

@@ -52,6 +52,7 @@ const VIEWS = {
   send: { label: "Send to desks", id: "view-send" },
   "role-cybercrime": { label: "Police admin (demo)", id: "view-role-cybercrime" },
   "role-bankfraud": { label: "Bank admin (demo)", id: "view-role-bankfraud" },
+  "role-generalpolice": { label: "General police admin (demo)", id: "view-role-generalpolice" },
   settings: { label: "AI settings", id: "assistant", mode: "settings" },
 };
 
@@ -124,7 +125,8 @@ for (const button of document.querySelectorAll("[data-goto]")) {
 
 // The progress chip opens the Details page, or the Report once the required details are in.
 function caseView() {
-  return Number(byId("progress-bar").getAttribute("value")) >= 4 ? "report" : "details";
+  const bar = byId("progress-bar");
+  return Number(bar.getAttribute("value")) >= Number(bar.getAttribute("max")) ? "report" : "details";
 }
 byId("case-chip").addEventListener("click", () => showView(caseView()));
 
@@ -156,10 +158,15 @@ byId("toast-close").addEventListener("click", () => { byId("toast").hidden = tru
 // Submit refuses a report with missing details. The reason is written on the Details page, so
 // open it and put the cursor in the first field that is missing.
 
-const FIELD_IDS = { scamType: "scam-type", incidentDate: "incident-date", paymentMethod: "payment-method", narrative: "narrative" };
+const FIELD_IDS = {
+  incidentKind: "incident-kind", scamType: "scam-type", theftType: "theft-type",
+  incidentDate: "incident-date", paymentMethod: "payment-method",
+  incidentLocation: "incident-location", propertyDescription: "property-description",
+  narrative: "narrative",
+};
 document.addEventListener("case-incomplete", (event) => {
   showView("details", { focus: false });
-  const field = byId(FIELD_IDS[event.detail && event.detail.field] || "scam-type");
+  const field = byId(FIELD_IDS[event.detail && event.detail.field] || "incident-kind");
   if (field) field.focus();
 });
 // ---- AI key status -----------------------------------------------------------------

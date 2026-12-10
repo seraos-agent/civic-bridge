@@ -1,79 +1,45 @@
-// Civic Bridge page script.
-//
-// One App instance holds all page state. The page's own form and buttons call its
-// methods, and the assistant calls the same methods through site-actions.js, so both
-// follow one set of rules. Operations refuse bad input by returning {ok: false, reason,
-// field} and change nothing; they throw only on unexpected failures.
-//
-// Privacy: the draft lives in memory in this tab. Nothing is written to storage. A report
-// leaves this page only when the visitor approves sharing it with one of the demo desks in
-// desks.js, and then only the fields in reportForDesk() go, to that desk and no other.
-
+// Civic Bridge page state, validation, rendering and report sharing.
+// Draft data stays in this tab. Only reportForDesk() output leaves after approval.
 import {
-  EMERGENCY,
-  SCAM_TYPES,
-  PAYMENT_METHODS,
-  CHANNELS,
-  EVIDENCE,
-  RESOURCES,
-  STEPS,
-  LAST_CHECKED,
+  EMERGENCY, INCIDENT_KINDS, SCAM_TYPES, THEFT_TYPES, PAYMENT_METHODS, CHANNELS,
+  EVIDENCE, evidenceForDraft, RESOURCES, STEPS, LAST_CHECKED,
 } from "./data.js";
-import { DESKS, deskById } from "./desks.js";
+import { DESKS, deskById, deskEligibility } from "./desks.js";
 import { IframeChannel } from "./desk-transport.js";
 
 const DRAFT_FIELDS = [
-  "scamType",
-  "incidentDate",
-  "amountIdr",
-  "paymentMethod",
-  "channel",
-  "scammerIds",
-  "narrative",
+  "incidentKind", "scamType", "incidentDate", "amountIdr", "paymentMethod", "channel",
+  "scammerIds", "theftType", "incidentLocation", "propertyDescription", "identifiers",
+  "suspectOrWitness", "estimatedValueIdr", "financialAccessAtRisk", "narrative",
 ];
-const MAX_AMOUNT_IDR = 1e13;
-const MAX_SCAMMER_IDS = 500;
-const MAX_NARRATIVE = 2000;
+const SCAM_FIELDS = ["scamType", "amountIdr", "paymentMethod", "channel", "scammerIds"];
+const THEFT_FIELDS = ["theftType", "incidentLocation", "propertyDescription", "identifiers", "suspectOrWitness", "estimatedValueIdr", "financialAccessAtRisk"];
+const MAX_IDR = 1e13;
 const MIN_NARRATIVE = 30;
+const MAX_NARRATIVE = 2000;
+const TEXT_LIMITS = { scammerIds: 500, incidentLocation: 300, propertyDescription: 1000, identifiers: 500, suspectOrWitness: 500 };
 
 function emptyDraft() {
   return {
-    scamType: "",
-    incidentDate: "",
-    amountIdr: null,
-    paymentMethod: "",
-    channel: "",
-    scammerIds: "",
+    incidentKind: "", scamType: "", incidentDate: "", amountIdr: null,
+    paymentMethod: "", channel: "", scammerIds: "", theftType: "",
+    incidentLocation: "", propertyDescription: "", identifiers: "",
+    suspectOrWitness: "", estimatedValueIdr: null, financialAccessAtRisk: false,
     narrative: "",
   };
 }
-
-function pad(n) {
-  return String(n).padStart(2, "0");
-}
-
-function isoDate(d) {
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
-
-function labelOf(list, id) {
-  const found = list.find((item) => item.id === id);
-  return found ? found.label : "";
-}
-
+const pad = (n) => String(n).padStart(2, "0");
+const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const labelOf = (list, id) => (list.find((item) => item.id === id) || {}).label || "";
 function isRealDate(text) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+  if (typeof text !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
   const [y, m, d] = text.split("-").map(Number);
   const date = new Date(y, m - 1, d);
   return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d;
 }
-
-function refuse(reason, field) {
-  return { ok: false, reason, field };
-}
+const refuse = (reason, field) => ({ ok: false, reason, field });
 
 export class App {
-  /** The single page instance, created when the page loads. */
   static page = null;
 
   constructor(doc) {
@@ -81,327 +47,279 @@ export class App {
     this.draft = emptyDraft();
     this.evidence = new Set();
     this.version = 0;
-    // What was shared with each desk: {desk id: {reference, sentAt, draftVersion, statusLabel, note}}.
     this.shares = {};
     this.channel = null;
-    // Makes a submission id that is stable for one draft version in this tab, so a retry after an
-    // unknown outcome cannot create a duplicate at the desk.
     this.nonce = Math.random().toString(36).slice(2, 10).padEnd(8, "0");
   }
 
-  /** Use another way to reach the desks. Tests pass a fake here. */
-  setChannel(channel) {
-    this.channel = channel;
-  }
-
-  // ---- State -----------------------------------------------------------------
-
-  /** Today's date from the clock, read each time so a tab left open past midnight stays correct. */
+  setChannel(channel) { this.channel = channel; }
   today() {
     const now = new Date();
-    return {
-      date: isoDate(now),
-      weekday: now.toLocaleDateString("en-US", { weekday: "short" }),
-    };
+    return { date: isoDate(now), weekday: now.toLocaleDateString("en-US", { weekday: "short" }) };
   }
 
-  /** Steps that apply to the current draft. */
   applicableSteps() {
     return STEPS.filter((step) => step.when(this.draft)).map((step, index) => ({
-      number: index + 1,
-      id: step.id,
-      title: step.title,
-      detail: step.detail,
-      resources: step.resources
-        .map((id) => RESOURCES.find((r) => r.id === id))
-        .filter(Boolean)
+      number: index + 1, id: step.id, title: step.title, detail: step.detail,
+      resources: step.resources.map((id) => RESOURCES.find((r) => r.id === id)).filter(Boolean)
         .map(({ name, url, confirmed }) => ({ name, url, confirmed })),
     }));
   }
 
-  /** Fields the report still needs before it can be submitted. */
-  missingFields() {
-    const missing = [];
-    if (!this.draft.scamType) missing.push("scamType");
-    if (!this.draft.incidentDate) missing.push("incidentDate");
-    if (!this.draft.paymentMethod) missing.push("paymentMethod");
-    if (this.draft.narrative.trim().length < MIN_NARRATIVE) missing.push("narrative");
-    return missing;
+  requiredFields() {
+    if (this.draft.incidentKind === "online_scam") {
+      return ["incidentKind", "scamType", "incidentDate", "paymentMethod", "narrative"];
+    }
+    if (this.draft.incidentKind === "physical_theft") {
+      return ["incidentKind", "theftType", "incidentDate", "incidentLocation", "propertyDescription", "narrative"];
+    }
+    return ["incidentKind"];
   }
 
-  /** A fresh plain-JSON copy of everything the page knows. Contains no one else's data. */
+  missingFields() {
+    return this.requiredFields().filter((field) => {
+      if (field === "narrative") return this.draft.narrative.trim().length < MIN_NARRATIVE;
+      return typeof this.draft[field] === "string" ? !this.draft[field].trim() : this.draft[field] === null;
+    });
+  }
+
   getState() {
     const today = this.today();
+    const required = this.requiredFields();
+    const missing = this.missingFields();
     return {
-      today: today.date,
-      todayWeekday: today.weekday,
-      version: this.version,
-      draft: { ...this.draft },
-      missingFields: this.missingFields(),
-      evidence: EVIDENCE.map((item) => ({
-        id: item.id,
-        label: item.label,
-        have: this.evidence.has(item.id),
-      })),
-      steps: this.applicableSteps(),
-      emergency: EMERGENCY,
-      referenceLastChecked: LAST_CHECKED,
+      today: today.date, todayWeekday: today.weekday, version: this.version,
+      draft: { ...this.draft }, missingFields: missing,
+      requiredFieldCount: required.length, completedFieldCount: required.length - missing.length,
+      evidence: evidenceForDraft(this.draft).map((item) => ({ ...item, have: this.evidence.has(item.id) })),
+      steps: this.applicableSteps(), emergency: EMERGENCY, referenceLastChecked: LAST_CHECKED,
       sharedWith: this.sharesSummary(),
     };
   }
 
-  // ---- Operations ------------------------------------------------------------
-
-  /**
-   * Change some draft fields. Checks every field before changing any.
-   * Passing an empty string or null clears a field.
-   */
   updateDraft(fields) {
-    if (!fields || typeof fields !== "object") return refuse("Nothing to update.", "");
+    if (!fields || typeof fields !== "object" || Array.isArray(fields)) return refuse("Nothing to update.", "");
     const next = { ...this.draft };
-    for (const [key, raw] of Object.entries(fields)) {
-      if (!DRAFT_FIELDS.includes(key)) return refuse(`Unknown field: ${key}.`, key);
+    const entries = Object.entries(fields);
+    for (const [key] of entries) if (!DRAFT_FIELDS.includes(key)) return refuse(`Unknown field: ${key}.`, key);
+    const ordered = entries.sort(([a], [b]) => (a === "incidentKind" ? -1 : b === "incidentKind" ? 1 : 0));
+    for (const [key, raw] of ordered) {
       const problem = this.#applyField(next, key, raw);
       if (problem) return problem;
     }
+    const switchedKind = next.incidentKind !== this.draft.incidentKind;
+    this.#clearIncompatible(next);
     const changed = DRAFT_FIELDS.some((key) => next[key] !== this.draft[key]);
     if (changed) {
       this.draft = next;
+      if (switchedKind) this.evidence = new Set();
       this.#bump();
     }
     return { ok: true, version: this.version, missingFields: this.missingFields() };
   }
 
-  #applyField(next, key, raw) {
-    const blank = raw === "" || raw === null || raw === undefined;
-    switch (key) {
-      case "scamType":
-        if (blank) { next.scamType = ""; return null; }
-        if (!SCAM_TYPES.some((t) => t.id === raw)) return refuse("Choose one of the listed scam types.", key);
-        next.scamType = raw;
-        return null;
-      case "paymentMethod":
-        if (blank) { next.paymentMethod = ""; return null; }
-        if (!PAYMENT_METHODS.some((m) => m.id === raw)) return refuse("Choose one of the listed payment methods.", key);
-        next.paymentMethod = raw;
-        return null;
-      case "channel":
-        if (blank) { next.channel = ""; return null; }
-        if (!CHANNELS.some((c) => c.id === raw)) return refuse("Choose one of the listed channels.", key);
-        next.channel = raw;
-        return null;
-      case "incidentDate": {
-        if (blank) { next.incidentDate = ""; return null; }
-        if (typeof raw !== "string" || !isRealDate(raw)) return refuse("Use a real date in YYYY-MM-DD form.", key);
-        if (raw > this.today().date) return refuse("The date cannot be in the future.", key);
-        next.incidentDate = raw;
-        return null;
-      }
-      case "amountIdr": {
-        if (blank) { next.amountIdr = null; return null; }
-        const n = Number(raw);
-        if (!Number.isInteger(n) || n < 0 || n > MAX_AMOUNT_IDR) return refuse("Enter a whole number of rupiah, zero or more.", key);
-        next.amountIdr = n;
-        return null;
-      }
-      case "scammerIds":
-        if (typeof raw !== "string" && !blank) return refuse("Enter text.", key);
-        if ((raw || "").length > MAX_SCAMMER_IDS) return refuse(`Keep this under ${MAX_SCAMMER_IDS} characters.`, key);
-        next.scammerIds = raw || "";
-        return null;
-      case "narrative":
-        if (typeof raw !== "string" && !blank) return refuse("Enter text.", key);
-        if ((raw || "").length > MAX_NARRATIVE) return refuse(`Keep the account under ${MAX_NARRATIVE} characters.`, key);
-        next.narrative = raw || "";
-        return null;
-      default:
-        return refuse(`Unknown field: ${key}.`, key);
+  #clearIncompatible(next) {
+    if (next.incidentKind === "online_scam") {
+      for (const field of THEFT_FIELDS) next[field] = field === "financialAccessAtRisk" ? false : field === "estimatedValueIdr" ? null : "";
+    } else if (next.incidentKind === "physical_theft") {
+      for (const field of SCAM_FIELDS) next[field] = field === "amountIdr" ? null : "";
+    } else {
+      for (const field of [...SCAM_FIELDS, ...THEFT_FIELDS]) next[field] = ["amountIdr", "estimatedValueIdr"].includes(field) ? null : field === "financialAccessAtRisk" ? false : "";
     }
   }
 
-  /** Mark evidence items as held or not. `have` maps evidence id to true or false. */
+  #applyField(next, key, raw) {
+    const blank = raw === "" || raw === null || raw === undefined;
+    const known = (list) => list.some((item) => item.id === raw);
+    if (key === "incidentKind") {
+      if (blank) { next.incidentKind = ""; return null; }
+      if (!known(INCIDENT_KINDS)) return refuse("Choose online scam or physical theft.", key);
+      next.incidentKind = raw; return null;
+    }
+    if (key === "scamType") {
+      if (blank) { next.scamType = ""; return null; }
+      if (!known(SCAM_TYPES)) return refuse("Choose one of the listed scam types.", key);
+      next.scamType = raw; return null;
+    }
+    if (key === "theftType") {
+      if (blank) { next.theftType = ""; return null; }
+      if (!known(THEFT_TYPES)) return refuse("Choose one of the listed stolen-property types.", key);
+      next.theftType = raw; return null;
+    }
+    if (key === "paymentMethod") {
+      if (blank) { next.paymentMethod = ""; return null; }
+      if (!known(PAYMENT_METHODS)) return refuse("Choose one of the listed payment methods.", key);
+      next.paymentMethod = raw; return null;
+    }
+    if (key === "channel") {
+      if (blank) { next.channel = ""; return null; }
+      if (!known(CHANNELS)) return refuse("Choose one of the listed channels.", key);
+      next.channel = raw; return null;
+    }
+    if (key === "incidentDate") {
+      if (blank) { next.incidentDate = ""; return null; }
+      if (!isRealDate(raw)) return refuse("Use a real date in YYYY-MM-DD form.", key);
+      if (raw > this.today().date) return refuse("The date cannot be in the future.", key);
+      next.incidentDate = raw; return null;
+    }
+    if (key === "amountIdr" || key === "estimatedValueIdr") {
+      if (blank) { next[key] = null; return null; }
+      const value = Number(raw);
+      if (!Number.isInteger(value) || value < 0 || value > MAX_IDR) return refuse("Enter a whole number of rupiah from 0 to 10,000,000,000,000.", key);
+      next[key] = value; return null;
+    }
+    if (key === "financialAccessAtRisk") {
+      if (typeof raw !== "boolean") return refuse("Use true or false.", key);
+      next.financialAccessAtRisk = raw; return null;
+    }
+    if (key === "narrative") {
+      if (typeof raw !== "string" && !blank) return refuse("Enter text.", key);
+      if ((raw || "").length > MAX_NARRATIVE) return refuse(`Keep the account under ${MAX_NARRATIVE} characters.`, key);
+      next.narrative = raw || ""; return null;
+    }
+    if (Object.hasOwn(TEXT_LIMITS, key)) {
+      if (typeof raw !== "string" && !blank) return refuse("Enter text.", key);
+      if ((raw || "").length > TEXT_LIMITS[key]) return refuse(`Keep this under ${TEXT_LIMITS[key]} characters.`, key);
+      next[key] = raw || ""; return null;
+    }
+    return refuse(`Unknown field: ${key}.`, key);
+  }
+
   setEvidence(have) {
-    if (!have || typeof have !== "object") return refuse("Nothing to update.", "");
-    const ids = Object.keys(have);
-    for (const id of ids) {
-      if (!EVIDENCE.some((e) => e.id === id)) return refuse(`Unknown evidence item: ${id}.`, id);
-      if (typeof have[id] !== "boolean") return refuse("Use true or false for each item.", id);
+    if (!have || typeof have !== "object" || Array.isArray(have)) return refuse("Nothing to update.", "");
+    const active = evidenceForDraft(this.draft);
+    for (const [id, value] of Object.entries(have)) {
+      if (!EVIDENCE.some((item) => item.id === id)) return refuse(`Unknown evidence item: ${id}.`, id);
+      if (!active.some((item) => item.id === id)) return refuse("That evidence item does not apply to this incident kind.", id);
+      if (typeof value !== "boolean") return refuse("Use true or false for each item.", id);
     }
     let changed = false;
-    for (const id of ids) {
-      const before = this.evidence.has(id);
-      if (have[id] && !before) { this.evidence.add(id); changed = true; }
-      if (!have[id] && before) { this.evidence.delete(id); changed = true; }
+    for (const [id, value] of Object.entries(have)) {
+      if (value && !this.evidence.has(id)) { this.evidence.add(id); changed = true; }
+      if (!value && this.evidence.has(id)) { this.evidence.delete(id); changed = true; }
     }
     if (changed) this.#bump();
     return { ok: true, version: this.version };
   }
 
-  /** Clear the draft, the evidence list and the record of what was shared. */
   clearDraft() {
-    this.draft = emptyDraft();
-    this.evidence = new Set();
-    this.shares = {};
-    this.#bump();
+    this.draft = emptyDraft(); this.evidence = new Set(); this.shares = {}; this.#bump();
     return { ok: true, version: this.version };
   }
 
-  /** The report as plain text, ready to copy. Changes nothing. */
   generateReportText() {
     const d = this.draft;
-    const amount =
-      d.amountIdr === null ? "Not stated" : `IDR ${new Intl.NumberFormat("en-US").format(d.amountIdr)}`;
-    const held = EVIDENCE.filter((e) => this.evidence.has(e.id)).map((e) => `- ${e.label}`);
-    const lines = [
-      "ONLINE SCAM REPORT (DRAFT)",
-      `Prepared with Civic Bridge on ${this.today().date}. Independent tool, not an official form.`,
-      "",
+    const held = evidenceForDraft(d).filter((item) => this.evidence.has(item.id)).map((item) => `- ${item.label}`);
+    const base = [`Prepared with Civic Bridge on ${this.today().date}. Independent tool, not an official form.`, ""];
+    if (d.incidentKind === "physical_theft") {
+      const value = d.estimatedValueIdr === null ? "Not stated" : `IDR ${new Intl.NumberFormat("en-US").format(d.estimatedValueIdr)}`;
+      return ["PHYSICAL THEFT REPORT (DRAFT)", ...base,
+        `Type of stolen property: ${labelOf(THEFT_TYPES, d.theftType) || "Not stated"}`,
+        `Date it happened: ${d.incidentDate || "Not stated"}`,
+        `Incident location: ${d.incidentLocation.trim() || "Not stated"}`,
+        `Property description: ${d.propertyDescription.trim() || "Not stated"}`,
+        `Identifying numbers or features: ${d.identifiers.trim() || "Not stated"}`,
+        `Suspect or witness details: ${d.suspectOrWitness.trim() || "Not stated"}`,
+        `Estimated value: ${value}`,
+        `Financial access at risk: ${d.financialAccessAtRisk ? "Yes" : "No"}`,
+        "", "What happened:", d.narrative.trim() || "Not stated", "",
+        "Preparation evidence I have (non-official checklist; local requirements vary):", ...(held.length ? held : ["- None marked yet"]),
+      ].join("\n");
+    }
+    const amount = d.amountIdr === null ? "Not stated" : `IDR ${new Intl.NumberFormat("en-US").format(d.amountIdr)}`;
+    return ["ONLINE SCAM REPORT (DRAFT)", ...base,
       `Type of scam: ${labelOf(SCAM_TYPES, d.scamType) || "Not stated"}`,
-      `Date it happened: ${d.incidentDate || "Not stated"}`,
-      `Amount lost: ${amount}`,
+      `Date it happened: ${d.incidentDate || "Not stated"}`, `Amount lost: ${amount}`,
       `How I paid: ${labelOf(PAYMENT_METHODS, d.paymentMethod) || "Not stated"}`,
       `Where the scammer contacted me: ${labelOf(CHANNELS, d.channel) || "Not stated"}`,
       `Scammer's account, number or profile: ${d.scammerIds.trim() || "Not stated"}`,
-      "",
-      "What happened:",
-      d.narrative.trim() || "Not stated",
-      "",
-      "Evidence I have:",
+      "", "What happened:", d.narrative.trim() || "Not stated", "", "Evidence I have:",
       ...(held.length ? held : ["- None marked yet"]),
-    ];
-    return lines.join("\n");
+    ].join("\n");
   }
 
-  /** The read-only check that sharing runs first: is the report complete? Changes nothing. */
   checkSubmit() {
     const missing = this.missingFields();
-    if (missing.length === 0) return { ok: true };
-    const first = missing[0];
+    if (!missing.length) return { ok: true };
     const reasons = {
-      scamType: "Choose the type of scam first.",
-      incidentDate: "Add the date it happened first.",
-      paymentMethod: "Say how you paid, or that you have not sent money.",
+      incidentKind: "Choose whether this is an online scam or physical theft first.",
+      scamType: "Choose the type of scam first.", theftType: "Choose the type of stolen property first.",
+      incidentDate: "Add the date it happened first.", paymentMethod: "Say how you paid, or that you have not sent money.",
+      incidentLocation: "Add a general incident location first; do not disclose more than needed.",
+      propertyDescription: "Describe the stolen property first.",
       narrative: `Describe what happened in at least ${MIN_NARRATIVE} characters.`,
     };
-    return { ...refuse(reasons[first], first), missingFields: missing };
+    return { ...refuse(reasons[missing[0]], missing[0]), missingFields: missing };
   }
 
-  // ---- Sharing with the demo desks -------------------------------------------
-
-  /** A summary of what was shared, for the state and the assistant. Holds no report text. */
   sharesSummary() {
     return Object.entries(this.shares).map(([id, share]) => ({
-      desk: id,
-      deskName: (deskById(id) || {}).name || id,
-      reference: share.reference,
-      sharedAt: share.sentAt,
-      statusLabel: share.statusLabel || "Received",
-      note: share.note || "",
+      desk: id, deskName: (deskById(id) || {}).name || id, reference: share.reference,
+      sharedAt: share.sentAt, statusLabel: share.statusLabel || "Received", note: share.note || "",
     }));
   }
 
-  /** The desks the visitor can share with, and what was already shared. Changes nothing. */
   listDesks() {
     return DESKS.map((desk) => {
       const share = this.shares[desk.id];
-      return {
-        id: desk.id,
-        name: desk.name,
-        role: desk.role,
-        purpose: desk.purpose,
-        pageUrl: desk.pageUrl,
-        shared: share
-          ? { reference: share.reference, sharedAt: share.sentAt, statusLabel: share.statusLabel || "Received", note: share.note || "" }
-          : null,
-      };
+      const route = deskEligibility(desk.id, this.draft);
+      return { id: desk.id, name: desk.name, role: desk.role, purpose: desk.purpose, pageUrl: desk.pageUrl,
+        eligible: route.eligible, ineligibleReason: route.ineligibleReason,
+        shared: share ? { reference: share.reference, sharedAt: share.sentAt, statusLabel: share.statusLabel || "Received", note: share.note || "" } : null };
     });
   }
 
-  /** The fields a desk receives. Nothing else leaves this page. */
-  reportForDesk() {
+  reportForDesk(deskId) {
     const d = this.draft;
+    if (deskId === "generalpolice") {
+      return {
+        incidentKind: d.incidentKind, theftType: d.theftType, incidentDate: d.incidentDate,
+        incidentLocation: d.incidentLocation.trim(), propertyDescription: d.propertyDescription.trim(),
+        identifiers: d.identifiers.trim(), suspectOrWitness: d.suspectOrWitness.trim(),
+        estimatedValueIdr: d.estimatedValueIdr, financialAccessAtRisk: d.financialAccessAtRisk,
+        narrative: d.narrative.trim(),
+      };
+    }
     return {
-      scamType: d.scamType,
-      incidentDate: d.incidentDate,
-      amountIdr: d.amountIdr,
-      paymentMethod: d.paymentMethod,
-      channel: d.channel,
-      scammerIds: d.scammerIds.trim(),
+      scamType: d.scamType, incidentDate: d.incidentDate, amountIdr: d.amountIdr,
+      paymentMethod: d.paymentMethod, channel: d.channel, scammerIds: d.scammerIds.trim(),
       narrative: d.narrative.trim(),
     };
   }
 
-  /**
-   * The read-only check that sharing runs first. Changes nothing and contacts no one.
-   * Refuses an unknown desk, a report with missing details, a draft that changed since the visitor
-   * reviewed it, and a version that was already shared with that desk.
-   */
   checkShare(deskId, expectedVersion) {
     const desk = deskById(deskId);
     if (!desk) return refuse("That desk is not one Civic Bridge can share with.", "desk");
+    const route = deskEligibility(deskId, this.draft);
+    if (!route.eligible) return refuse(route.ineligibleReason, "desk");
     const complete = this.checkSubmit();
     if (!complete.ok) return complete;
-    if (expectedVersion !== this.version) {
-      return refuse("The draft changed since you reviewed it. Review it again.", "expectedVersion");
-    }
+    if (expectedVersion !== this.version) return refuse("The draft changed since you reviewed it. Review it again.", "expectedVersion");
     const prior = this.shares[deskId];
-    if (prior && prior.draftVersion === this.version) {
-      return refuse(`This report was already shared with ${desk.name} (reference ${prior.reference}).`, "desk");
-    }
+    if (prior && prior.draftVersion === this.version) return refuse(`This report was already shared with ${desk.name} (reference ${prior.reference}).`, "desk");
     return { ok: true, desk };
   }
 
-  #channelFor() {
-    if (!this.channel) this.channel = new IframeChannel(this.doc);
-    return this.channel;
-  }
+  #channelFor() { if (!this.channel) this.channel = new IframeChannel(this.doc); return this.channel; }
 
-  /**
-   * Share the report with one desk. The visitor has approved this exact content before it runs.
-   * A request that gets no answer is reported as an unknown outcome and is not repeated here.
-   */
   async shareReport({ desk, expectedVersion }) {
     const check = this.checkShare(desk, expectedVersion);
     if (!check.ok) return check;
     const target = check.desk;
     const versionAtSend = this.version;
     const submissionId = `cb-${target.id}-v${versionAtSend}-${this.nonce}`;
-    const reply = await this.#channelFor().request(target, "submit", {
-      submissionId,
-      report: this.reportForDesk(),
-    });
+    const reply = await this.#channelFor().request(target, "submit", { submissionId, report: this.reportForDesk(target.id) });
     if (!reply || !reply.ok) {
-      const failure = {
-        ok: false,
-        reason: (reply && reply.reason) || `${target.name} did not accept the report.`,
-        field: (reply && reply.field) || "desk",
-      };
+      const failure = { ok: false, reason: (reply && reply.reason) || `${target.name} did not accept the report.`, field: (reply && reply.field) || "desk" };
       if (reply && reply.unknown) failure.unknown = true;
-      this.#deskMessage(failure.reason, true);
-      return failure;
+      this.#deskMessage(failure.reason, true); return failure;
     }
-    this.shares[target.id] = {
-      reference: reply.reference,
-      sentAt: new Date().toISOString(),
-      draftVersion: versionAtSend,
-      statusLabel: "Received",
-      note: "",
-    };
-    this.render();
-    this.#announce("case-shared", { desk: target.id, reference: reply.reference });
+    this.shares[target.id] = { reference: reply.reference, sentAt: new Date().toISOString(), draftVersion: versionAtSend, statusLabel: "Received", note: "" };
+    this.render(); this.#announce("case-shared", { desk: target.id, reference: reply.reference });
     this.#deskMessage(`Shared with ${target.name}. Reference ${reply.reference}.`, false);
-    return {
-      ok: true,
-      desk: target.id,
-      deskName: target.name,
-      reference: reply.reference,
-      statusLabel: "Received",
-      duplicate: Boolean(reply.duplicate),
-      notice: `Shared with ${target.name}, a fictional demonstration desk. No real agency or bank received it.`,
-    };
+    return { ok: true, desk: target.id, deskName: target.name, reference: reply.reference, statusLabel: "Received", duplicate: Boolean(reply.duplicate), notice: `Shared with ${target.name}, a fictional demonstration desk. No real agency or bank received it.` };
   }
 
-  /** Ask a desk for the current status of the report shared with it. Sends no report content. */
   async checkShareStatus(deskId) {
     const target = deskById(deskId);
     if (!target) return refuse("That desk is not one Civic Bridge can share with.", "desk");
@@ -410,268 +328,164 @@ export class App {
     const reply = await this.#channelFor().request(target, "status", { reference: share.reference });
     if (!reply || !reply.ok) {
       const reason = (reply && reply.reason) || `${target.name} did not answer.`;
-      this.#deskMessage(reason, true);
-      return { ok: false, reason, field: (reply && reply.field) || "desk" };
+      this.#deskMessage(reason, true); return { ok: false, reason, field: (reply && reply.field) || "desk" };
     }
-    share.statusLabel = reply.statusLabel;
-    share.note = reply.note || "";
-    share.updatedAt = reply.updatedAt;
-    this.render();
-    this.#deskMessage(`${target.name}: ${reply.statusLabel}.`, false);
-    return {
-      ok: true,
-      desk: target.id,
-      deskName: target.name,
-      reference: share.reference,
-      statusLabel: reply.statusLabel,
-      note: reply.note || "",
-      updatedAt: reply.updatedAt,
-    };
+    Object.assign(share, { statusLabel: reply.statusLabel, note: reply.note || "", updatedAt: reply.updatedAt });
+    this.render(); this.#deskMessage(`${target.name}: ${reply.statusLabel}.`, false);
+    return { ok: true, desk: target.id, deskName: target.name, reference: share.reference, statusLabel: reply.statusLabel, note: reply.note || "", updatedAt: reply.updatedAt };
   }
 
   #deskMessage(text, isError) {
     const node = this.doc && this.doc.getElementById ? this.doc.getElementById("desk-msg") : null;
-    if (!node) return;
-    node.textContent = text;
-    node.setAttribute("data-error", String(isError));
+    if (node) { node.textContent = text; node.setAttribute("data-error", String(isError)); }
   }
-  #bump() {
-    this.version += 1;
-    this.render();
-    // Tell the page shell, so it can say the case changed while another page is showing.
-    this.#announce("case-updated", { version: this.version });
-  }
-
-  /** Send an event to the page shell. Does nothing where there is no real document, as in tests. */
+  #bump() { this.version += 1; this.render(); this.#announce("case-updated", { version: this.version }); }
   #announce(name, detail) {
-    if (this.doc && typeof this.doc.dispatchEvent === "function" && typeof CustomEvent === "function") {
-      this.doc.dispatchEvent(new CustomEvent(name, { detail }));
-    }
+    if (this.doc && typeof this.doc.dispatchEvent === "function" && typeof CustomEvent === "function") this.doc.dispatchEvent(new CustomEvent(name, { detail }));
   }
-
-  // ---- Rendering -------------------------------------------------------------
-
-  /** Build an element with text. Never uses innerHTML, so user text cannot inject markup. */
   #el(tag, props = {}, text = "") {
     const node = this.doc.createElement(tag);
-    for (const [k, v] of Object.entries(props)) node.setAttribute(k, v);
+    for (const [key, value] of Object.entries(props)) node.setAttribute(key, value);
     if (text) node.textContent = text;
     return node;
   }
-
   #fill(select, options, placeholder) {
-    select.textContent = "";
-    select.appendChild(this.#el("option", { value: "" }, placeholder));
-    for (const opt of options) select.appendChild(this.#el("option", { value: opt.id }, opt.label));
+    select.textContent = ""; select.appendChild(this.#el("option", { value: "" }, placeholder));
+    for (const option of options) select.appendChild(this.#el("option", { value: option.id }, option.label));
   }
 
-  /** Redraw everything that is derived from state. Form inputs keep the caret. */
   render() {
     const doc = this.doc;
     if (!doc) return;
     const byId = (id) => doc.getElementById(id);
     if (!byId("steps-list")) return;
-
     this.#syncInputs();
+    byId("scam-fields").hidden = this.draft.incidentKind !== "online_scam";
+    byId("theft-fields").hidden = this.draft.incidentKind !== "physical_theft";
 
-    const stepsList = byId("steps-list");
-    stepsList.textContent = "";
+    const steps = byId("steps-list"); steps.textContent = "";
     for (const step of this.applicableSteps()) {
       const li = this.#el("li", { class: "step" });
-      li.appendChild(this.#el("strong", {}, step.title));
-      li.appendChild(this.#el("p", {}, step.detail));
+      li.appendChild(this.#el("strong", {}, step.title)); li.appendChild(this.#el("p", {}, step.detail));
       if (step.resources.length) {
         const links = this.#el("p", { class: "step-links" });
-        step.resources.forEach((r, i) => {
-          if (i > 0) links.appendChild(this.#el("span", { class: "sep" }, " · "));
-          if (r.url) {
-            links.appendChild(this.#el("a", { href: r.url, target: "_blank", rel: "noopener noreferrer" }, r.name));
-          } else {
-            links.appendChild(this.#el("span", {}, r.name));
-          }
-          if (!r.confirmed) links.appendChild(this.#el("span", { class: "unconfirmed" }, " (confirm address)"));
+        step.resources.forEach((resource, index) => {
+          if (index) links.appendChild(this.#el("span", { class: "sep" }, " · "));
+          links.appendChild(resource.url ? this.#el("a", { href: resource.url, target: "_blank", rel: "noopener noreferrer" }, resource.name) : this.#el("span", {}, resource.name));
+          if (!resource.confirmed) links.appendChild(this.#el("span", { class: "unconfirmed" }, " (unconfirmed; verify address)"));
         });
         li.appendChild(links);
       }
-      stepsList.appendChild(li);
+      steps.appendChild(li);
     }
 
-    const evidenceList = byId("evidence-list");
-    evidenceList.textContent = "";
-    for (const item of EVIDENCE) {
-      const id = `ev-${item.id}`;
-      const row = this.#el("div", { class: "check" });
+    const evidence = byId("evidence-list"); evidence.textContent = "";
+    for (const item of evidenceForDraft(this.draft)) {
+      const id = `ev-${item.id}`; const row = this.#el("div", { class: "check" });
       const box = this.#el("input", { type: "checkbox", id, "data-evidence": item.id });
-      if (this.evidence.has(item.id)) box.setAttribute("checked", "");
       box.checked = this.evidence.has(item.id);
-      row.appendChild(box);
-      row.appendChild(this.#el("label", { for: id }, item.label));
-      evidenceList.appendChild(row);
+      row.appendChild(box); row.appendChild(this.#el("label", { for: id }, item.label)); evidence.appendChild(row);
     }
-
+    byId("evidence-note").textContent = this.draft.incidentKind === "physical_theft"
+      ? "Non-official preparation checklist. Requirements vary locally; confirm them with the nearest Polsek/Polres SPKT."
+      : "Tick what you already have. Do not delete anything.";
     byId("report-preview").textContent = this.generateReportText();
 
-    const missing = this.missingFields();
-    const done = 4 - missing.length;
-    const bar = byId("progress-bar");
-    if (bar) bar.setAttribute("value", String(done));
-    const barLabel = byId("progress-label");
-    if (barLabel) {
-      barLabel.textContent = done === 4 ? "Case ready" : `${done}/4 details`;
-    }
-    const navCount = byId("nav-count");
-    if (navCount) navCount.textContent = `${done}/4`;
-    const navDot = byId("nav-report-dot");
-    if (navDot) navDot.setAttribute("data-ready", String(done === 4));
-    const note = byId("submit-note");
-    note.textContent = missing.length === 0
-      ? "Ready. Share it with a desk, or copy it."
-      : `Still needed: ${missing.map((m) => ({ scamType: "scam type", incidentDate: "date", paymentMethod: "payment method", narrative: "what happened" })[m]).join(", ")}. Add them on the Details page, or tell the assistant.`;
-
+    const required = this.requiredFields(); const missing = this.missingFields(); const done = required.length - missing.length;
+    const bar = byId("progress-bar"); bar.setAttribute("max", String(required.length)); bar.setAttribute("value", String(done));
+    byId("progress-label").textContent = done === required.length ? "Case ready" : `${done}/${required.length} details`;
+    byId("nav-count").textContent = `${done}/${required.length}`;
+    byId("nav-report-dot").setAttribute("data-ready", String(done === required.length));
+    const labels = { incidentKind: "incident kind", scamType: "scam type", theftType: "stolen property type", incidentDate: "date", paymentMethod: "payment method", incidentLocation: "incident location", propertyDescription: "property description", narrative: "what happened" };
+    byId("submit-note").textContent = missing.length ? `Still needed: ${missing.map((field) => labels[field]).join(", ")}. Add them on the Details page, or tell the assistant.` : "Ready. Share it with an eligible desk, or copy it.";
     this.#renderDesks(byId("desk-list"), missing.length === 0);
   }
 
-  /** Draw one card per desk on the Send page. */
   #renderDesks(container, complete) {
     if (!container) return;
     container.replaceChildren();
-    for (const desk of DESKS) {
-      const share = this.shares[desk.id];
+    for (const desk of this.listDesks()) {
       const card = this.#el("div", { class: "desk-card", "data-desk": desk.id });
       const head = this.#el("div", { class: "desk-head" });
-      head.appendChild(this.#el("strong", {}, desk.name));
-      head.appendChild(this.#el("span", { class: "desk-role" }, desk.role));
-      card.appendChild(head);
+      head.appendChild(this.#el("strong", {}, desk.name)); head.appendChild(this.#el("span", { class: "desk-role" }, desk.role)); card.appendChild(head);
       card.appendChild(this.#el("p", { class: "desk-purpose" }, desk.purpose));
-      if (share) {
+      if (desk.shared) {
         const line = this.#el("p", { class: "desk-state", "data-shared": "true" });
-        line.appendChild(this.#el("strong", {}, `Reference ${share.reference}`));
-        line.appendChild(this.#el("span", {}, ` · ${share.statusLabel || "Received"}`));
-        card.appendChild(line);
-        if (share.note) card.appendChild(this.#el("p", { class: "desk-note" }, `Note from the desk: ${share.note}`));
+        line.appendChild(this.#el("strong", {}, `Reference ${desk.shared.reference}`)); line.appendChild(this.#el("span", {}, ` · ${desk.shared.statusLabel}`)); card.appendChild(line);
+        if (desk.shared.note) card.appendChild(this.#el("p", { class: "desk-note" }, `Note from the desk: ${desk.shared.note}`));
       } else {
-        card.appendChild(this.#el("p", { class: "desk-state", "data-shared": "false" }, complete ? "Not shared yet." : "Complete your details to share."));
+        const message = !desk.eligible ? desk.ineligibleReason : complete ? "Not shared yet." : "Complete your details to share.";
+        card.appendChild(this.#el("p", { class: "desk-state", "data-shared": "false" }, message));
       }
       const actions = this.#el("div", { class: "actions" });
-      const shareBtn = this.#el("button", { type: "button", class: "button primary", "data-share": desk.id }, share ? "Share again…" : "Share report…");
-      actions.appendChild(shareBtn);
-      if (share) actions.appendChild(this.#el("button", { type: "button", class: "button", "data-status": desk.id }, "Check status"));
+      const button = this.#el("button", { type: "button", class: "button primary", "data-share": desk.id }, desk.shared ? "Share again…" : "Share report…");
+      button.disabled = !desk.eligible || !complete;
+      if (button.disabled) button.setAttribute("disabled", "");
+      actions.appendChild(button);
+      if (desk.shared) actions.appendChild(this.#el("button", { type: "button", class: "button", "data-status": desk.id }, "Check status"));
       actions.appendChild(this.#el("a", { class: "button quiet", href: desk.pageUrl, target: "_blank", rel: "noopener noreferrer" }, "Open the desk's page"));
-      card.appendChild(actions);
-      container.appendChild(card);
+      card.appendChild(actions); container.appendChild(card);
     }
   }
 
   #syncInputs() {
-    const set = (id, value) => {
-      const node = this.doc.getElementById(id);
-      if (node && node.value !== value) node.value = value;
-    };
-    set("scam-type", this.draft.scamType);
-    set("incident-date", this.draft.incidentDate);
-    set("amount", this.draft.amountIdr === null ? "" : String(this.draft.amountIdr));
-    set("payment-method", this.draft.paymentMethod);
-    set("channel", this.draft.channel);
-    set("scammer-ids", this.draft.scammerIds);
+    const set = (id, value) => { const node = this.doc.getElementById(id); if (node && node.value !== value) node.value = value; };
+    set("incident-kind", this.draft.incidentKind); set("scam-type", this.draft.scamType); set("theft-type", this.draft.theftType);
+    set("incident-date", this.draft.incidentDate); set("amount", this.draft.amountIdr === null ? "" : String(this.draft.amountIdr));
+    set("payment-method", this.draft.paymentMethod); set("channel", this.draft.channel); set("scammer-ids", this.draft.scammerIds);
+    set("incident-location", this.draft.incidentLocation); set("property-description", this.draft.propertyDescription);
+    set("identifiers", this.draft.identifiers); set("suspect-witness", this.draft.suspectOrWitness);
+    set("estimated-value", this.draft.estimatedValueIdr === null ? "" : String(this.draft.estimatedValueIdr));
+    const risk = this.doc.getElementById("financial-risk"); if (risk) risk.checked = this.draft.financialAccessAtRisk;
     set("narrative", this.draft.narrative);
   }
 
   #status(message, isError = false) {
     const node = this.doc.getElementById("form-status");
-    if (!node) return;
-    node.textContent = message;
-    node.setAttribute("data-error", isError ? "true" : "false");
+    if (node) { node.textContent = message; node.setAttribute("data-error", String(isError)); }
   }
 
-  // ---- Page wiring -----------------------------------------------------------
-
-  /** Fill the selects, attach handlers and draw the page. Safe to call once. */
   mount() {
-    const doc = this.doc;
-    const byId = (id) => doc.getElementById(id);
-
-    this.#fill(byId("scam-type"), SCAM_TYPES, "Choose…");
-    this.#fill(byId("payment-method"), PAYMENT_METHODS, "Choose…");
-    this.#fill(byId("channel"), CHANNELS, "Choose…");
+    const byId = (id) => this.doc.getElementById(id);
+    this.#fill(byId("incident-kind"), INCIDENT_KINDS, "Choose…"); this.#fill(byId("scam-type"), SCAM_TYPES, "Choose…");
+    this.#fill(byId("theft-type"), THEFT_TYPES, "Choose…"); this.#fill(byId("payment-method"), PAYMENT_METHODS, "Choose…"); this.#fill(byId("channel"), CHANNELS, "Choose…");
     byId("incident-date").setAttribute("max", this.today().date);
-
-    const bindField = (id, key, parse = (v) => v) => {
-      const node = byId(id);
-      const handler = () => {
-        const result = this.updateDraft({ [key]: parse(node.value) });
-        if (!result.ok) {
-          this.#status(result.reason, true);
-          node.setAttribute("aria-invalid", "true");
-        } else {
-          this.#status("");
-          node.removeAttribute("aria-invalid");
-        }
+    const bind = (id, key, read = (node) => node.value) => {
+      const node = byId(id); const handler = () => {
+        const result = this.updateDraft({ [key]: read(node) });
+        if (!result.ok) { this.#status(result.reason, true); node.setAttribute("aria-invalid", "true"); }
+        else { this.#status(""); node.removeAttribute("aria-invalid"); }
       };
-      node.addEventListener("input", handler);
-      node.addEventListener("change", handler);
+      node.addEventListener("input", handler); node.addEventListener("change", handler);
     };
-    bindField("scam-type", "scamType");
-    bindField("incident-date", "incidentDate");
-    bindField("amount", "amountIdr");
-    bindField("payment-method", "paymentMethod");
-    bindField("channel", "channel");
-    bindField("scammer-ids", "scammerIds");
-    bindField("narrative", "narrative");
-
+    bind("incident-kind", "incidentKind"); bind("scam-type", "scamType"); bind("theft-type", "theftType"); bind("incident-date", "incidentDate");
+    bind("amount", "amountIdr"); bind("payment-method", "paymentMethod"); bind("channel", "channel"); bind("scammer-ids", "scammerIds");
+    bind("incident-location", "incidentLocation"); bind("property-description", "propertyDescription"); bind("identifiers", "identifiers");
+    bind("suspect-witness", "suspectOrWitness"); bind("estimated-value", "estimatedValueIdr"); bind("financial-risk", "financialAccessAtRisk", (node) => Boolean(node.checked)); bind("narrative", "narrative");
     byId("evidence-list").addEventListener("change", (event) => {
       const id = event.target && event.target.getAttribute && event.target.getAttribute("data-evidence");
       if (id) this.setEvidence({ [id]: Boolean(event.target.checked) });
     });
-
     byId("copy-report").addEventListener("click", async () => {
-      const text = this.generateReportText();
-      try {
-        await navigator.clipboard.writeText(text);
-        this.#status("Report copied.");
-      } catch {
-        this.#status("Copy is blocked in this browser. Select the text and copy it by hand.", true);
-      }
+      try { await navigator.clipboard.writeText(this.generateReportText()); this.#status("Report copied."); }
+      catch { this.#status("Copy is blocked in this browser. Select the text and copy it by hand.", true); }
     });
-
-    byId("clear-draft").addEventListener("click", () => {
-      this.clearDraft();
-      this.#status("Draft cleared.");
-    });
-
-    // The desk cards: "Share report" asks the shell to show the approval card, which lives in
-    // site.js with the assistant's own, so both use the same words. "Check status" asks the desk.
+    byId("clear-draft").addEventListener("click", () => { this.clearDraft(); this.#status("Draft cleared."); });
     byId("desk-list").addEventListener("click", async (event) => {
       const button = event.target && event.target.closest ? event.target.closest("button") : null;
-      if (!button) return;
-      const shareId = button.getAttribute("data-share");
-      const statusId = button.getAttribute("data-status");
+      if (!button || button.disabled) return;
+      const shareId = button.getAttribute("data-share"); const statusId = button.getAttribute("data-status");
       if (shareId) {
-        const check = this.checkSubmit();
-        if (!check.ok) {
-          this.#status(check.reason, true);
-          this.#announce("case-incomplete", { field: check.field, reason: check.reason });
-          return;
-        }
+        const check = this.checkShare(shareId, this.version);
+        if (!check.ok) { this.#status(check.reason, true); this.#announce("case-incomplete", { field: check.field, reason: check.reason }); return; }
         this.#announce("share-requested", { desk: shareId });
-      } else if (statusId) {
-        button.disabled = true;
-        await this.checkShareStatus(statusId);
-        button.disabled = false;
-      }
+      } else if (statusId) { button.disabled = true; await this.checkShareStatus(statusId); button.disabled = false; }
     });
-    // The role pages embed each desk's admin page. Only the address is set here: the shell loads
-    // a frame when the visitor opens that role, so nothing contacts a desk before they choose to.
-    for (const desk of DESKS) {
-      const frame = byId(`role-frame-${desk.id}`);
-      if (frame) frame.setAttribute("data-src", desk.adminUrl);
-    }
-
+    for (const desk of DESKS) { const frame = byId(`role-frame-${desk.id}`); if (frame) frame.setAttribute("data-src", desk.adminUrl); }
     this.render();
   }
 }
 
 if (typeof document !== "undefined" && document.getElementById("steps-list")) {
-  App.page = new App(document);
-  App.page.mount();
+  App.page = new App(document); App.page.mount();
 }
-

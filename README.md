@@ -1,24 +1,26 @@
 # Civic Bridge
 
 An open agentic website for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/).
-It helps people in Indonesia who were scammed online: a plan for the first hour, a clear report, and
-an assistant that can ask two demo desks what they need and share the report with them, after the
-person approves exactly what is sent.
+It helps people in Indonesia prepare next steps and a clear report after an online scam or physical
+theft. Deterministic page rules route each case only to an eligible fictional demo desk, and nothing
+is shared until the visitor approves every field that will be sent.
 
-Civic Bridge is independent. It is not run by the police, a bank or the government. The two desks in
-this repository, a mock police cyber unit and a mock bank fraud unit, are **fictional demonstrations**:
-nothing here reaches a real agency or bank.
+Civic Bridge is independent. It is not run by the police, a bank or the government. Its mock police
+cyber unit, bank fraud unit and general police front desk are **fictional demonstrations**. Nothing in
+this repository creates an official report or reaches a real agency or bank.
 
 ## What is in the repository
 
 | Folder | What it is |
 | --- | --- |
-| `sites/civic-bridge_agentified` | The main site: sidebar, chat assistant, case pages, Send to desks, and the demo admin roles |
-| `sites/cybercrime-desk-demo` | Mock police cyber unit: public page, agent network, receiver and admin inbox |
-| `sites/bank-fraud-desk-demo` | Mock bank fraud unit: the same parts, with its own guidance and statuses |
-| `sites/civic-bridge` | The plain site before it was agentified (kept as the skill's input) |
-| `brand/` | The original logo |
-| `_reference/` | A local copy of the official challenge repository. Not part of the project |
+| `sites/civic-bridge_agentified` | Main site: assistant, conditional case form, sourced steps, deterministic routing, sharing and demo admin roles |
+| `sites/cybercrime-desk-demo` | Mock police cyber unit for online-scam reports |
+| `sites/bank-fraud-desk-demo` | Mock bank fraud unit for eligible bank, card, QRIS and e-wallet scam payments |
+| `sites/general-police-desk-demo` | Mock general police front desk for physical-theft reports, including stolen vehicles |
+| `sites/civic-bridge` | Plain site before it was agentified, kept as the skill's input |
+| `scripts/serve-civic-bridge-qwen.mjs` | Loopback-only Qwen proxy for local development |
+| `brand/` | Original logo |
+| `_reference/` | Local copy of the official challenge repository; ignored by Git |
 
 ## Live
 
@@ -27,118 +29,160 @@ nothing here reaches a real agency or bank.
 | Civic Bridge | https://civic-bridge-fawn.vercel.app/ |
 | Cybercrime Desk (Demo) | https://civic-bridge-cybercrime-desk.vercel.app/ |
 | Bank Fraud Desk (Demo) | https://civic-bridge-bank-fraud-desk.vercel.app/ |
+| General Police Desk (Demo) | https://civic-bridge-general-police-desk.vercel.app/ |
 
 Network URL for other sites: `https://civic-bridge-fawn.vercel.app/civic_bridge`
 
-## Run it locally
+## Case routing
 
-The configuration now names the public addresses above, so a local Civic Bridge talks to the
-hosted desks, and they accept reports only from the hosted Civic Bridge. To run all three on
-this machine, put the local addresses back in the five places listed under "Hosting" below.
+Routing is enforced by page code, not left to the model:
 
-Three sites run side by side. They use three host names so that each keeps its own browser storage:
+| Case | Eligible demo desk |
+| --- | --- |
+| Online scam, no payment or cash/crypto | Cybercrime Desk only |
+| Online scam paid by bank transfer, e-wallet, QRIS or card | Cybercrime Desk and Bank Fraud Desk |
+| Physical theft, including a stolen motorcycle, car, phone or documents | General Police Desk only |
+| Missing or ambiguous incident kind | No desk until the case is classified |
+
+A stolen phone can also flag that financial access may be at risk. Civic Bridge then tells the
+visitor to contact the real bank or payment provider through an official channel, but the physical-
+theft report still routes only to the General Police Desk demo.
+
+## Run with local Qwen
+
+Put an Alibaba Cloud Model Studio International key in the ignored root file `.env.local`:
+
+```text
+DASHSCOPE_API_KEY=your_key
+```
+
+Then run:
+
+```shell
+node scripts/serve-civic-bridge-qwen.mjs --port 8080
+```
+
+Open http://127.0.0.1:8080/. The server binds only to loopback, changes the manifest in memory and
+maps the site's `alibaba/qwen3.8-flash` alias to DashScope's `qwen3.8-flash`. The API key stays in the
+Node process and is never sent to the browser. The proxy accepts only that model, uses non-thinking
+mode, caps each output at 1,536 tokens, limits request bodies to 1 MiB and rejects a browser
+`Authorization` header. The committed manifest and Vercel deployment remain on Otari BYOK.
+
+The three hosted receivers explicitly allow `http://127.0.0.1:8080`, so the local site can exercise
+the complete demo flow. Another local port or `localhost` is a different origin and is refused.
+
+To use the ordinary static development server instead:
 
 ```shell
 node _reference/agentic-web/skills/agentify-website/scripts/serve_site.mjs sites/civic-bridge_agentified --port 8080 --open-as 127.0.0.1
-node _reference/agentic-web/skills/agentify-website/scripts/serve_site.mjs sites/cybercrime-desk-demo --port 8081 --open-as localhost
-node _reference/agentic-web/skills/agentify-website/scripts/serve_site.mjs sites/bank-fraud-desk-demo --host ::1 --port 8083
 ```
 
-Open http://127.0.0.1:8080/. To get the official tools into `_reference/`:
+To obtain the official tools under `_reference/`:
 
 ```shell
 git clone --depth 1 https://github.com/cognizant-ai-labs/agentic-web.git _reference/agentic-web
 ```
 
-In **AI settings**, add your own AI provider key (the assistant runs in your browser, on your key).
-Use a key with a low spending limit, and delete the saved setup when you are done.
+On the hosted site, use **AI settings** to connect an AI provider. Use a key with a low spending limit
+and remove the saved setup when testing is finished.
 
 ## The demo, step by step
 
-1. Tell the assistant what happened, or fill in **Details**. The report builds itself.
-2. Ask what a desk needs. The assistant asks the desk's own agent network, after you agree on the
-   consent card. The question holds no personal details.
-3. Ask to share the report with a desk, or press **Share** on **Send to desks**. A card shows every
-   field that will be sent, to which desk, and what is not shared. Nothing is sent until you approve.
-4. Switch role (**Police admin (demo)** or **Bank admin (demo)**) to see the desk's inbox, set a status
-   and leave a note.
-5. Ask the assistant for the status. It reads it back from the desk.
+1. Describe what happened or fill in **Details**. Choose online scam or physical theft; only relevant
+   fields and evidence appear.
+2. Review sourced **Next steps**. Physical-theft preparation is explicitly non-official and directs a
+   real case to the nearest Polsek/Polres SPKT.
+3. Ask what an eligible desk needs. The assistant calls that desk's own agent network only after the
+   visitor accepts a consent card. The partner request carries no report or personal details.
+4. Ask to share or press **Share report**. Ineligible desk buttons stay disabled, and server-side page
+   code rejects a wrong destination even if a model calls it directly.
+5. Review the approval card. It names the destination and shows every report field that will cross to
+   that fictional desk. Nothing is sent until approval.
+6. Switch to the matching demo admin role, update the status, then ask the assistant to read it back.
 
 ## Design rules
 
-- The draft lives in browser memory. Nothing is stored on a server.
-- A report leaves the page only when the person approves sharing it, to a desk named in
-  `sites/civic-bridge_agentified/desks.js`, and only the seven report fields go. The assistant picks a
-  desk by id from that list and can never name an address.
-- Requests the assistant writes to a desk's agent never contain a name, phone number, email or case
-  code. Reports travel by the approved share, not through the agent's text.
-- A share that gets no answer is reported as "unknown outcome" and is never repeated automatically.
-  Sharing the same draft again returns the same reference, so the desk keeps one copy.
-- Procedures are data (`data.js`, and each desk's `js/desk-data.js`), each with its source and the date
-  it was last checked.
+- Drafts live in tab memory. Demo desk inboxes live in each desk origin's browser storage. No report is
+  stored on a server.
+- `desks.js` is the destination allowlist and routing boundary. A model chooses a desk ID, never an
+  address; page code recomputes eligibility before every share.
+- Online-scam shares contain the existing seven-field scam payload. General-police shares contain the
+  ten-field physical-theft payload shown on the approval card.
+- Partner-agent requests never carry names, phone numbers, email addresses, case references, report
+  fields, passwords, PINs, one-time codes or payment-card details.
+- A timeout after sending is an unknown outcome and is never retried automatically. Stable submission
+  IDs make a visitor-initiated retry idempotent at a desk.
+- Procedures are data in `data.js` and each desk's `js/desk-data.js`, with source links and last-checked
+  dates. Unconfirmed online-scam channels remain visibly marked as unconfirmed.
 
-## How a report crosses between sites without a server
+## How reports cross sites without a server
 
-Civic Bridge embeds a hidden frame of the desk's `receive.html` and talks to it with `postMessage`. The
-desk accepts messages only from the origin in its `js/config.js`, checks every field, and keeps the
-report in its own browser storage. The desk's admin page is embedded in Civic Bridge for the same
-reason: browsers keep a frame's storage apart per embedding page, so an admin page opened in a separate
-tab would show an empty inbox. This is why the admin roles live inside Civic Bridge.
+Civic Bridge embeds the selected desk's `receive.html` in a hidden frame and uses `postMessage`. The
+desk accepts only exact origins in `js/config.js`, validates every untrusted field and stores the
+cleaned report in its own browser storage. Admin pages are embedded under Civic Bridge so they see the
+same partitioned storage as their receivers. This is a browser-only demonstration, not authentication
+or a real agency integration.
 
-The demo therefore works within one browser. That is enough to show the full flow, and it is stated
-in the interface.
+## Sources for physical-theft guidance
+
+The physical-theft path uses conservative preparation guidance and tells visitors to confirm local
+requirements:
+
+- [Indonesian National Police (Polri)](https://polri.go.id), including police Call Center 110.
+- [Polri-hosted SPKT service document](https://pid.kepri.polri.go.id/wp-content/uploads/2017/10/ISO-LANTAS-INTEL-DAN-SPKT.pdf).
+- [UK government guidance for reporting crime in Indonesia](https://www.gov.uk/guidance/indonesia-reporting-a-crime-or-police-misconduct).
+
+The checklist for ownership records, identifying numbers, CCTV and witnesses is labeled non-official;
+requirements vary by location and must be confirmed with the nearest Polsek/Polres SPKT.
 
 ## Check and test
 
 ```shell
 node _reference/agentic-web/skills/agentify-website/scripts/build_network.mjs sites/civic-bridge_agentified/civic_bridge.hocon --manifest sites/civic-bridge_agentified/agent-manifest.json --check
+node _reference/agentic-web/skills/agentify-website/scripts/build_network.mjs sites/general-police-desk-demo/general_police_desk.hocon --manifest sites/general-police-desk-demo/agent-manifest.json --check
 node --test "sites/civic-bridge_agentified/tests/*.test.mjs"
 node --test "sites/cybercrime-desk-demo/tests/*.test.mjs"
 node --test "sites/bank-fraud-desk-demo/tests/*.test.mjs"
+node --test "sites/general-police-desk-demo/tests/*.test.mjs"
 ```
 
-The Civic Bridge tests run each share through the real receiver code of both desks, so a report that
-passes them would pass there.
+The Civic Bridge suite sends scam and theft fixtures through the real receiver code of all three desk
+sites. It checks eligibility, wrong-desk refusal, exact approval fields, exact payloads, idempotency and
+status read-back.
 
 ## Hosting
 
-Each site folder is its own Vercel project, so each site has its own origin and browser storage.
-Each folder has a `vercel.json` that sends the headers from "Static hosting" in the skill's
-`bundle_and_hosting.md`, and a `.vercelignore` that leaves `tests/` out. To deploy one site:
+Each site folder is a separate Vercel project and origin. Its `vercel.json` publishes CORS headers for
+agent/discovery files and the sandbox-worker CSP, while leaving the receiver, admin and action bridge
+frameable. `.vercelignore` excludes tests.
 
-```shell
-cd sites/civic-bridge_agentified
-vercel deploy --prod
-```
+If an address changes, update:
 
-The addresses live in these places. If a site moves, change them, then build and check again:
-
-1. `sites/civic-bridge_agentified/desks.js`: the origin and URLs of both desks.
-2. `sites/civic-bridge_agentified/civic_bridge.hocon`: the two desk URLs in `tools` and `link_labels`.
-3. `sites/civic-bridge_agentified/agent-manifest.json`: both origins in `allowed_peers`.
-4. `sites/*-desk-demo/js/config.js`: Civic Bridge's origin in `ALLOWED_CALLER_ORIGINS`.
-5. The headers: public agent files with `Access-Control-Allow-Origin: *`, and no `X-Frame-Options`
-   on the desks, so Civic Bridge can frame each desk's `receive.html` and `admin.html`.
+1. `sites/civic-bridge_agentified/desks.js`.
+2. Partner URLs and labels in `civic_bridge.hocon`.
+3. Partner origins in `agent-manifest.json` while keeping closed peer mode.
+4. Civic Bridge's exact origins in every `sites/*-desk-demo/js/config.js`.
+5. Rebuild both affected networks, run `--check`, test, then deploy.
 
 ## Sources still to verify by hand
 
-These came from search results or secondary guides, and are marked "(confirm address)" in the interface:
+These online-scam channels remain marked unconfirmed in the interface:
 
-- Indonesia Anti-Scam Centre (OJK): `iasc.ojk.go.id`
-- Police cyber patrol: `patrolisiber.id`
-- Whether LAPOR! still forwards online fraud reports as the guide says
+- Indonesia Anti-Scam Centre: `iasc.ojk.go.id`; verify through OJK.
+- Police cyber patrol: `patrolisiber.id`.
+- Whether LAPOR! still forwards online-fraud reports as described by the older guide.
 
 ## Status
 
 | Part | State |
 | --- | --- |
-| Civic Bridge site, assistant, pages, themes | Built. 27 tests pass |
-| Two demo desks (public page, agent, receiver, admin) | Built. 13 tests each |
-| Share, status, and admin roles in a real browser | Checked end to end |
-| Assistant with a live model key | **Not yet tried** |
-| Hosting on Vercel | Live since 2026-12-10. `check_partner.mjs` passes on all three networks |
-| Share and admin roles on the hosted sites, in a browser | **Not yet tried** |
-| Video, submission | Planned |
+| Civic Bridge forms, routing, assistant and three admin roles | Built. 30 tests pass |
+| Cybercrime and Bank Fraud demo desks | Built. 13 tests each |
+| General Police demo desk | Built. 12 tests pass |
+| Local Qwen `qwen3.8-flash` | Live completion, streaming and tool calling verified |
+| Four Vercel sites | Live since 2026-12-10 |
+| Full hosted browser flow after latest routing change | Needs final manual check |
+| Real partner site, video and challenge submission | Still to complete |
 
 ## License
 

@@ -120,6 +120,8 @@ progress::-moz-progress-bar { background: var(--accent); }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field.wide { grid-column: 1 / -1; }
 .field label { font-size: 13px; font-weight: 600; color: var(--text-2); }
+.field.check { flex-direction: row; align-items: flex-start; align-self: end; }
+.field.check input { flex: none; }
 .page input[type="text"], .page input[type="number"], .page input[type="date"], .page select, .page textarea {
   width: 100%; padding: 11px 13px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-2); color: var(--text); font: inherit; font-size: 14px;
   transition: border-color .15s, box-shadow .15s;
@@ -157,6 +159,8 @@ details.more > .grid { margin-top: 14px; }
 .button:hover { background: var(--bg-3); border-color: var(--text-3); }
 .button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.button:disabled { cursor: not-allowed; opacity: .55; }
+.button:disabled:hover { background: var(--accent); border-color: var(--accent); }
 .button.quiet { border-color: transparent; color: var(--text-3); }
 .button.quiet:hover { background: transparent; color: var(--text); text-decoration: underline; }
 #submit-note { margin-top: 12px; }

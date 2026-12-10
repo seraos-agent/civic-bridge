@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "general_police_desk",
+      "front_man": "general_police_desk_assistant",
+      "aliases": [
+        "general_police_desk",
+        "general_police_desk_assistant"
+      ],
+      "url": "general_police_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

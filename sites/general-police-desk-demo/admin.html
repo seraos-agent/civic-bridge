@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>General Police Desk (Demo): physical-theft inbox</title>
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="admin">
+    <header class="admin-bar">
+      <h1 id="desk-name">General Police Desk (Demo)</h1>
+      <span class="role-badge">Demo role: mock desk admin</span>
+      <div class="counts" id="counts" aria-label="Physical-theft reports by status"></div>
+    </header>
+
+    <p class="notice direct-note" id="direct-note" hidden>
+      You opened this page directly. Reports sent from Civic Bridge appear here only when this page is embedded there.
+      This fictional demo is not the police, has no real access control, and reaches no real agency.
+    </p>
+
+    <div class="split">
+      <section aria-label="Physical-theft reports">
+        <div class="list" id="list"></div>
+        <div class="empty" id="empty" hidden>No physical-theft reports yet. This is only a browser-storage demonstration.</div>
+        <p class="msg" id="clear-msg"></p>
+        <button type="button" class="btn quiet" id="clear">Clear demo data</button>
+      </section>
+
+      <section class="detail" id="detail" aria-live="polite" hidden>
+        <h2 id="d-ref"></h2>
+        <p class="role" id="d-received"></p>
+        <dl id="d-fields"></dl>
+        <div class="review">
+          <div class="field"><label for="d-status">Demo status</label><select id="d-status"></select></div>
+          <div class="field">
+            <label for="d-note">Note for the sender (optional, shown in the demo status)</label>
+            <textarea id="d-note" rows="3" maxlength="200"></textarea>
+          </div>
+          <div class="row"><button type="button" class="btn primary" id="d-save">Save demo status</button></div>
+          <p class="msg" id="d-msg" role="status" data-error="false"></p>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="js/admin.js"></script>
+  </body>
+</html>

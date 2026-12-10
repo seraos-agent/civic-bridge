@@ -9,6 +9,8 @@ import { Inbox as CyberInbox } from "../../cybercrime-desk-demo/js/inbox.js";
 import { handleRequest as cyberHandle } from "../../cybercrime-desk-demo/js/protocol.js";
 import { Inbox as BankInbox } from "../../bank-fraud-desk-demo/js/inbox.js";
 import { handleRequest as bankHandle } from "../../bank-fraud-desk-demo/js/protocol.js";
+import { Inbox as GeneralInbox } from "../../general-police-desk-demo/js/inbox.js";
+import { handleRequest as generalHandle } from "../../general-police-desk-demo/js/protocol.js";
 import test from "node:test";
 import { ActionRegistry } from "../runtime/actions.js";
 import { AgentNetwork, validateNetwork } from "../runtime/kernel.js";
@@ -18,6 +20,7 @@ import { StubDocument } from "./stub_document.mjs";
 import { StubElement } from "./stub_element.mjs";
 import { StubOption } from "./stub_option.mjs";
 import { ScriptedModel } from "./scripted_model.mjs";
+import { deskById } from "../desks.js";
 
 const NETWORK_NAME = "civic_bridge";
 const READ_ACTION = "get_case_state";
@@ -25,6 +28,7 @@ const WRITE_ACTION = "update_draft";
 const IRREVERSIBLE_ACTION = "share_report";
 // A complete, valid draft. The incident date is in the past on any day the tests run.
 const VALID_DRAFT = {
+  incidentKind: "online_scam",
   scamType: "online_shopping",
   incidentDate: "2026-01-15",
   paymentMethod: "bank_transfer",
@@ -32,6 +36,18 @@ const VALID_DRAFT = {
   channel: "instagram",
   scammerIds: "Account 1234567890 under the name Test Seller",
   narrative: "I paid an Instagram seller by bank transfer and the order never arrived.",
+};
+const THEFT_DRAFT = {
+  incidentKind: "physical_theft",
+  theftType: "motorcycle",
+  incidentDate: "2026-01-16",
+  incidentLocation: "Public motorcycle parking area near Jalan Contoh, Jakarta",
+  propertyDescription: "Black 2024 Example 150 motorcycle with a blue scratch on the left side.",
+  identifiers: "Plate B 1234 DEMO; frame TESTFRAME001; engine TESTENGINE001",
+  suspectOrWitness: "A nearby shopkeeper saw two people leave at about 18:20.",
+  estimatedValueIdr: 25000000,
+  financialAccessAtRisk: true,
+  narrative: "I parked and locked the motorcycle at 17:45. It was missing when I returned at 18:30.",
 };
 // The page's address in these tests. The DOM stand-in below uses it too: site.js gives
 // its own dialog only to actions from the page's origin.
@@ -54,7 +70,6 @@ const { registerActions } = await import("../site-actions.js");
 // site.js boots the runtime only in a browser. Here it gives the dialog's words.
 const { AssistantMount } = await import("../site.js");
 const { App } = await import("../script.js");
-const { deskById } = await import("../desks.js");
 
 /** A stand-in for localStorage, for the desks' inboxes. */
 class MemoryStorage {
@@ -76,8 +91,12 @@ class MemoryStorage {
  */
 class FakeDeskChannel {
   constructor() {
-    this.inboxes = {cybercrime: new CyberInbox(new MemoryStorage()), bankfraud: new BankInbox(new MemoryStorage())};
-    this.handlers = {cybercrime: cyberHandle, bankfraud: bankHandle};
+    this.inboxes = {
+      cybercrime: new CyberInbox(new MemoryStorage()),
+      bankfraud: new BankInbox(new MemoryStorage()),
+      generalpolice: new GeneralInbox(new MemoryStorage()),
+    };
+    this.handlers = {cybercrime: cyberHandle, bankfraud: bankHandle, generalpolice: generalHandle};
     this.requests = [];
     this.next = null;
   }
@@ -445,6 +464,16 @@ class AgentifiedSiteTest {
     // which told it that it had no tools, are gone.
     assert.ok(!instructions.includes("When you have no website_* tools"), "Delete {peer_rules}: the template no longer has it.");
     assert.equal(loaded.manifest.peer_policy.mode, "closed", "Keep peer_policy closed: the runtime then calls only the origins in allowed_peers.");
+    assert.deepEqual(loaded.manifest.allowed_peers, [
+      "https://civic-bridge-cybercrime-desk.vercel.app",
+      "https://civic-bridge-bank-fraud-desk.vercel.app",
+      "https://civic-bridge-general-police-desk.vercel.app",
+    ]);
+    assert.deepEqual(front.tools, [
+      "https://civic-bridge-cybercrime-desk.vercel.app/cybercrime_desk",
+      "https://civic-bridge-bank-fraud-desk.vercel.app/bank_fraud_desk",
+      "https://civic-bridge-general-police-desk.vercel.app/general_police_desk",
+    ]);
     // The partner rules stay exactly when the front agent calls a partner site.
     let callsPartner = false;
     for (const ref of front.tools || []) {
@@ -600,6 +629,7 @@ class AgentifiedSiteTest {
     const before = await AgentifiedSiteTest.readState(registry);
     AgentifiedSiteTest.clearFocus();
     const receipt = await dispatchToolCall(ctx, entry, {
+      incidentKind: "online_scam",
       scamType: "phishing",
       narrative: "I clicked a link in a text message that looked like my bank and typed my login.",
     }, null, []);
@@ -715,7 +745,7 @@ class AgentifiedSiteTest {
     assert.ok(content.exact.includes(IRREVERSIBLE_ACTION));
     // The details come from the draft, worked out by hand here. The visitor sees all of it.
     assert.deepEqual(content.details, {
-      "Sent to": "Cybercrime Desk (Demo): Mock police cyber unit. A fictional demonstration, not a real agency.",
+      "Sent to": "Cybercrime Desk (Demo): Mock police cyber unit. A fictional demonstration, not a real agency or bank.",
       "Goes to": new URL(deskById("cybercrime").origin).host,
       "Type of scam": "Online shopping (paid, never received)",
       "Date": "2026-01-15",
@@ -724,7 +754,7 @@ class AgentifiedSiteTest {
       "Where they contacted you": "Instagram",
       "Scammer's account or profile": "Account 1234567890 under the name Test Seller",
       "What happened": "I paid an Instagram seller by bank transfer and the order never arrived.",
-      "Not shared": "Your name or identity, your AI key, this chat and any files.",
+      "Not shared": "Your identity, AI key, this chat and any files.",
     });
     assert.equal(deskChannel.requests.length, 0, "Building the card must contact no desk.");    assert.deepEqual(await AgentifiedSiteTest.readState(registry), before);
   }
@@ -993,6 +1023,10 @@ class AgentifiedSiteTest {
     for (const match of page.matchAll(/data-(?:nav|goto)="([a-z-]+)"/g)) {
       assert.ok(pages.has(match[1]), `index.html links to the page "${match[1]}", which does not exist.`);
     }
+    for (const desk of ["cybercrime", "bankfraud", "generalpolice"]) {
+      assert.ok(page.includes(`id="view-role-${desk}"`));
+      assert.ok(page.includes(`id="role-frame-${desk}"`));
+    }
   }
 
   /**
@@ -1008,6 +1042,7 @@ class AgentifiedSiteTest {
     // Each scenario starts with empty desk inboxes, so reference numbers start at 001.
     deskChannel.inboxes.cybercrime.clear();
     deskChannel.inboxes.bankfraud.clear();
+    deskChannel.inboxes.generalpolice.clear();
     await AgentifiedSiteTest.arrangeIrreversibleState(registry);
     const ctx = AgentifiedSiteTest.context(loaded, registry, new ScriptedModel([]), AgentifiedSiteTest.approve);
     return {loaded, registry, ctx};
@@ -1097,7 +1132,7 @@ class AgentifiedSiteTest {
     assert.equal(deskChannel.inboxes.bankfraud.list().length, 1);
 
     const listed = (await AgentifiedSiteTest.callTool(setup, "list_desks", {})).result;
-    assert.deepEqual(listed.desks.map((desk) => desk.id), ["cybercrime", "bankfraud"]);
+    assert.deepEqual(listed.desks.map((desk) => desk.id), ["cybercrime", "bankfraud", "generalpolice"]);
     assert.equal(listed.desks[0].shared, null);
     assert.equal(listed.desks[1].shared.reference, toBank.result.reference);
     assert.ok(listed.desks.every((desk) => desk.pageUrl.startsWith("http")));
@@ -1183,7 +1218,7 @@ class AgentifiedSiteTest {
     assert.equal(receipt.result.ok, true, receipt.result.reason);
     assert.deepEqual(AgentifiedSiteTest.focusedIds(), [], `website_${IRREVERSIBLE_ACTION} moved focus.`);
     const cards = document.getElementById("desk-list").children;
-    assert.equal(cards.length, 2);
+    assert.equal(cards.length, 3);
     const card = cards.find((entry) => entry.getAttribute("data-desk") === "cybercrime");
     const stateLine = card.children.find((entry) => entry.getAttribute("class") === "desk-state");
     assert.equal(stateLine.getAttribute("data-shared"), "true");
@@ -1260,6 +1295,117 @@ class AgentifiedSiteTest {
     assert.match(receipt.result.text, /Type of scam: Online shopping/);
     assert.ok(!/Name:|ID number|Address:/.test(receipt.result.text));
   }
+
+  static async testEligibilityMatrixAndEnforcement() {
+    const cases = [
+      ["bank transfer scam", {...VALID_DRAFT}, {cybercrime: true, bankfraud: true, generalpolice: false}],
+      ["no-payment scam", {...VALID_DRAFT, paymentMethod: "none"}, {cybercrime: true, bankfraud: false, generalpolice: false}],
+      ["crypto scam", {...VALID_DRAFT, paymentMethod: "crypto"}, {cybercrime: true, bankfraud: false, generalpolice: false}],
+      ["cash scam", {...VALID_DRAFT, paymentMethod: "cash_or_other"}, {cybercrime: true, bankfraud: false, generalpolice: false}],
+      ["physical theft", {...THEFT_DRAFT}, {cybercrime: false, bankfraud: false, generalpolice: true}],
+      ["unclassified", {}, {cybercrime: false, bankfraud: false, generalpolice: false}],
+    ];
+    for (const [name, draft, expected] of cases) {
+      App.page.clearDraft();
+      if (Object.keys(draft).length) assert.equal(App.page.updateDraft(draft).ok, true, name);
+      const listed = App.page.listDesks();
+      assert.deepEqual(Object.fromEntries(listed.map((desk) => [desk.id, desk.eligible])), expected, name);
+      for (const desk of listed) {
+        assert.equal(typeof desk.ineligibleReason, "string");
+        if (!desk.eligible) {
+          const before = deskChannel.requests.length;
+          const refused = await App.page.shareReport({desk: desk.id, expectedVersion: App.page.version});
+          assert.equal(refused.ok, false, `${name}: ${desk.id} should be refused`);
+          assert.match(refused.reason, /only|Choose|accepts/i);
+          assert.equal(deskChannel.requests.length, before, `${name}: refused route contacted ${desk.id}`);
+        }
+      }
+    }
+  }
+
+  static async testIncidentSwitchClearsIncompatibleFields() {
+    App.page.clearDraft();
+    assert.equal(App.page.updateDraft(VALID_DRAFT).ok, true);
+    assert.equal(App.page.getState().requiredFieldCount, 5);
+    assert.equal(App.page.getState().completedFieldCount, 5);
+    assert.equal(App.page.updateDraft(THEFT_DRAFT).ok, true);
+    let state = App.page.getState();
+    assert.equal(state.requiredFieldCount, 6);
+    assert.equal(state.completedFieldCount, 6);
+    assert.equal(state.draft.scamType, "");
+    assert.equal(state.draft.paymentMethod, "");
+    assert.equal(document.getElementById("scam-fields").hidden, true);
+    assert.equal(document.getElementById("theft-fields").hidden, false);
+    assert.equal(App.page.updateDraft(VALID_DRAFT).ok, true);
+    state = App.page.getState();
+    assert.equal(state.draft.theftType, "");
+    assert.equal(state.draft.incidentLocation, "");
+    assert.equal(state.draft.financialAccessAtRisk, false);
+    assert.equal(document.getElementById("scam-fields").hidden, false);
+    assert.equal(document.getElementById("theft-fields").hidden, true);
+  }
+
+  static async testStolenMotorcycleFlow() {
+    const loaded = await AgentifiedSiteTest.load();
+    const registry = await AgentifiedSiteTest.registry();
+    const ctx = AgentifiedSiteTest.context(loaded, registry, new ScriptedModel([]), AgentifiedSiteTest.approve);
+    App.page.clearDraft();
+    deskChannel.requests.length = 0;
+    for (const inbox of Object.values(deskChannel.inboxes)) inbox.clear();
+    assert.equal(App.page.updateDraft(THEFT_DRAFT).ok, true);
+    const state = await AgentifiedSiteTest.readState(registry);
+    assert.deepEqual(state.missingFields, []);
+    assert.equal(state.requiredFieldCount, 6);
+    assert.equal(state.completedFieldCount, 6);
+    assert.match(App.page.generateReportText(), /^PHYSICAL THEFT REPORT \(DRAFT\)/);
+    assert.match(App.page.generateReportText(), /Financial access at risk: Yes/);
+    const listed = App.page.listDesks();
+    assert.deepEqual(listed.filter((desk) => desk.eligible).map((desk) => desk.id), ["generalpolice"]);
+
+    const item = {action: IRREVERSIBLE_ACTION, origin: BASE, effect: "irreversible", arguments: {desk: "generalpolice", expectedVersion: state.version}};
+    const content = AssistantMount.dialogContent(item);
+    assert.deepEqual(content.details, {
+      "Sent to": "General Police Desk (Demo): Mock general police front desk. A fictional demonstration, not a real agency.",
+      "Goes to": new URL(deskById("generalpolice").origin).host,
+      "Incident kind": "Physical theft",
+      "Type of stolen property": "Motorcycle",
+      "Date": THEFT_DRAFT.incidentDate,
+      "Incident location": THEFT_DRAFT.incidentLocation,
+      "Property description": THEFT_DRAFT.propertyDescription,
+      "Identifying numbers or features": THEFT_DRAFT.identifiers,
+      "Suspect or witness details": THEFT_DRAFT.suspectOrWitness,
+      "Estimated value": "IDR 25,000,000",
+      "Financial access at risk": "Yes",
+      "What happened": THEFT_DRAFT.narrative,
+      "Not shared": "Your identity, AI key, this chat and any files.",
+    });
+
+    for (const desk of ["cybercrime", "bankfraud"]) {
+      const before = deskChannel.requests.length;
+      const refused = await AgentifiedSiteTest.callTool({loaded, registry, ctx}, IRREVERSIBLE_ACTION, {desk, expectedVersion: state.version});
+      assert.equal(refused.result.ok, false);
+      assert.match(refused.result.reason, /Physical-theft reports can only/);
+      assert.equal(deskChannel.requests.length, before);
+    }
+
+    const sent = await AgentifiedSiteTest.callTool({loaded, registry, ctx}, IRREVERSIBLE_ACTION, item.arguments);
+    assert.equal(sent.result.ok, true, sent.result.reason);
+    assert.match(sent.result.reference, /^GPD-\d{8}-001$/);
+    assert.equal(deskChannel.inboxes.cybercrime.list().length, 0);
+    assert.equal(deskChannel.inboxes.bankfraud.list().length, 0);
+    assert.equal(deskChannel.inboxes.generalpolice.list().length, 1);
+    const request = deskChannel.requests.at(-1);
+    assert.equal(request.desk, "generalpolice");
+    assert.deepEqual(request.payload.report, THEFT_DRAFT);
+    assert.deepEqual(Object.keys(request.payload.report), [
+      "incidentKind", "theftType", "incidentDate", "incidentLocation", "propertyDescription",
+      "identifiers", "suspectOrWitness", "estimatedValueIdr", "financialAccessAtRisk", "narrative",
+    ]);
+    assert.equal(deskChannel.inboxes.generalpolice.setStatus(sent.result.reference, "need_more_info", "Please confirm the frame number.").ok, true);
+    const status = await AgentifiedSiteTest.callTool({loaded, registry, ctx}, "check_report_status", {desk: "generalpolice"});
+    assert.equal(status.result.statusLabel, "Needs more information");
+    assert.equal(status.result.note, "Please confirm the frame number.");
+  }
 }
 
 test("network is valid, has no demo mode and keeps its grounding and partner rules", AgentifiedSiteTest.testNetworkIsValid);
@@ -1282,7 +1428,10 @@ test("a draft with missing fields is refused with the site's reason", Agentified
 test("the evidence write ticks items and refuses an unknown one", AgentifiedSiteTest.testEvidenceWrite);
 test("the report text comes from the draft and is not an official form", AgentifiedSiteTest.testReportText);
 test("shell.js parses and the ids it looks up exist", AgentifiedSiteTest.testShellParsesAndIdsExist);
-// This one changes the page for good, so it runs last.
+test("incident-kind switching clears incompatible fields and updates dynamic progress", AgentifiedSiteTest.testIncidentSwitchClearsIncompatibleFields);
+test("desk eligibility matrix is deterministic and enforced before transport", AgentifiedSiteTest.testEligibilityMatrixAndEnforcement);
+test("a stolen motorcycle uses exact theft confirmation, payload and GPD status", AgentifiedSiteTest.testStolenMotorcycleFlow);
+// These change the page state, so they run last.
 test("a share sends only the report and the real desk code accepts it", AgentifiedSiteTest.testShareSendsOnlyTheReportAndTheDeskAcceptsIt);
 test("the same version is not shared twice with a desk", AgentifiedSiteTest.testSameVersionIsNotSharedTwice);
 test("the bank desk is a second destination, and its status can be read back", AgentifiedSiteTest.testSecondDeskAndStatusCheck);

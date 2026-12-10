@@ -3,7 +3,7 @@
 // The page needs the mount markup from assistant-section.html.
 // reviewDetails() below reads the page object through the same URL index.html loads.
 import { App } from "./script.js";
-import { SCAM_TYPES, PAYMENT_METHODS, CHANNELS } from "./data.js";
+import { INCIDENT_KINDS, SCAM_TYPES, THEFT_TYPES, PAYMENT_METHODS, CHANNELS } from "./data.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -16,7 +16,7 @@ export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
-  static GREETING = "I can explain your next steps after an online scam in Indonesia, fill in your report as you tell me what happened, ask the two demo desks what they need, and share your report with a desk after you approve exactly what is sent. The desks are fictional demonstrations: I cannot contact a real bank or the police. Never share passwords, PINs or one-time codes.";
+  static GREETING = "I can help prepare next steps and a report for an online scam or physical theft in Indonesia, explain which of the three demo desks is eligible, and share only after you approve every field sent. The desks are fictional: I cannot contact a real bank or the police. Never share passwords, card details, PINs or one-time codes. For theft, a general incident location is enough.";
 
   /**
    * The confirmation dialog's words for each irreversible action. Name each button after
@@ -26,7 +26,7 @@ export class AssistantMount {
   static DIALOGS = {
     share_report: {
       title: "Share this report with the desk?",
-      sentence: "Only the details below are sent, to the desk named first. Nothing else is shared. The desk is a fictional demonstration.",
+      sentence: "Only the report fields below are sent to the selected fictional demo desk. Nothing else is shared.",
       confirm: "Share report",
       decline: "Don't share",
     },
@@ -52,9 +52,10 @@ export class AssistantMount {
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
-      // Without a key the chat cannot answer yet. This is the same test as the
-      // runtime's "API key required" badge in runtime/ui.js.
+      // A real provider needs the visitor's key unless this site pays through its
+      // publisher-funded server proxy. Mock mode also needs no visitor key.
       const needsKey = !booted.engine.mockLLM
+        && !booted.engine.publisherFundedLLM
         && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
       status.textContent = needsKey
         ? "Assistant needs your AI provider key. Add it in AI settings."
@@ -211,19 +212,36 @@ export class AssistantMount {
         return {refusal: check.reason};
       }
       const desk = check.desk;
-      const draft = App.page.getState().draft;
+      const report = App.page.reportForDesk(desk.id);
       const label = (list, id) => (list.find((item) => item.id === id) || {}).label || "Not stated";
+      if (desk.id === "generalpolice") {
+        return {
+          "Sent to": `${desk.name}: ${desk.role}. A fictional demonstration, not a real agency.`,
+          "Goes to": new URL(desk.origin).host,
+          "Incident kind": label(INCIDENT_KINDS, report.incidentKind),
+          "Type of stolen property": label(THEFT_TYPES, report.theftType),
+          "Date": report.incidentDate,
+          "Incident location": report.incidentLocation,
+          "Property description": report.propertyDescription,
+          "Identifying numbers or features": report.identifiers || "Not stated",
+          "Suspect or witness details": report.suspectOrWitness || "Not stated",
+          "Estimated value": report.estimatedValueIdr === null ? "Not stated" : `IDR ${new Intl.NumberFormat("en-US").format(report.estimatedValueIdr)}`,
+          "Financial access at risk": report.financialAccessAtRisk ? "Yes" : "No",
+          "What happened": report.narrative,
+          "Not shared": "Your identity, AI key, this chat and any files.",
+        };
+      }
       return {
-        "Sent to": `${desk.name}: ${desk.role}. A fictional demonstration, not a real agency.`,
+        "Sent to": `${desk.name}: ${desk.role}. A fictional demonstration, not a real agency or bank.`,
         "Goes to": new URL(desk.origin).host,
-        "Type of scam": label(SCAM_TYPES, draft.scamType),
-        "Date": draft.incidentDate,
-        "Amount lost": draft.amountIdr === null ? "Not stated" : `IDR ${new Intl.NumberFormat("en-US").format(draft.amountIdr)}`,
-        "How you paid": label(PAYMENT_METHODS, draft.paymentMethod),
-        "Where they contacted you": draft.channel ? label(CHANNELS, draft.channel) : "Not stated",
-        "Scammer's account or profile": draft.scammerIds.trim() || "Not stated",
-        "What happened": draft.narrative.trim(),
-        "Not shared": "Your name or identity, your AI key, this chat and any files.",
+        "Type of scam": label(SCAM_TYPES, report.scamType),
+        "Date": report.incidentDate,
+        "Amount lost": report.amountIdr === null ? "Not stated" : `IDR ${new Intl.NumberFormat("en-US").format(report.amountIdr)}`,
+        "How you paid": label(PAYMENT_METHODS, report.paymentMethod),
+        "Where they contacted you": report.channel ? label(CHANNELS, report.channel) : "Not stated",
+        "Scammer's account or profile": report.scammerIds || "Not stated",
+        "What happened": report.narrative,
+        "Not shared": "Your identity, AI key, this chat and any files.",
       };
     }    return {};
   }

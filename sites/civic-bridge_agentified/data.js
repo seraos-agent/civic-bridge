@@ -1,17 +1,18 @@
-// Static reference data for Civic Bridge: an independent guide for victims of online
-// scams in Indonesia. This is not an official service and does not speak for any agency.
-//
-// Procedures change. Every entry names where it came from and when it was last checked,
-// so a maintainer can re-verify it. The assistant reads this data through a site action;
-// it is never copied into the agent's instructions.
+// Static reference data for Civic Bridge, an independent guide for online scams and
+// physical theft in Indonesia. It is not an official service and speaks for no agency.
 
-export const LAST_CHECKED = "2026-12-06";
+export const LAST_CHECKED = "2026-12-10";
 
 export const EMERGENCY = {
   police: { label: "Police emergency", number: "110" },
   general: { label: "National emergency", number: "112" },
-  note: "If you or someone else is in danger, or you are being threatened or blackmailed, call emergency services first. This guide is for money and data lost to online scams.",
+  note: "If anyone is in danger or a theft is in progress, move to safety and call 110 or 112 first.",
 };
+
+export const INCIDENT_KINDS = [
+  { id: "online_scam", label: "Online scam" },
+  { id: "physical_theft", label: "Physical theft" },
+];
 
 export const SCAM_TYPES = [
   { id: "online_shopping", label: "Online shopping (paid, never received)" },
@@ -21,6 +22,16 @@ export const SCAM_TYPES = [
   { id: "fake_job", label: "Fake job offer (asked for fees)" },
   { id: "illegal_loan", label: "Illegal loan app or blackmail over a loan" },
   { id: "other", label: "Something else" },
+];
+
+export const THEFT_TYPES = [
+  { id: "motorcycle", label: "Motorcycle" },
+  { id: "car", label: "Car" },
+  { id: "bicycle", label: "Bicycle" },
+  { id: "phone", label: "Phone" },
+  { id: "electronics", label: "Other electronics" },
+  { id: "documents", label: "Documents" },
+  { id: "other_property", label: "Other property" },
 ];
 
 export const PAYMENT_METHODS = [
@@ -34,19 +45,14 @@ export const PAYMENT_METHODS = [
 ];
 
 export const CHANNELS = [
-  { id: "whatsapp", label: "WhatsApp" },
-  { id: "telegram", label: "Telegram" },
-  { id: "instagram", label: "Instagram" },
-  { id: "facebook", label: "Facebook" },
-  { id: "tiktok", label: "TikTok" },
-  { id: "marketplace", label: "Online marketplace" },
-  { id: "website", label: "Website or app" },
-  { id: "phone_sms", label: "Phone call or SMS" },
-  { id: "email", label: "Email" },
-  { id: "other", label: "Other" },
+  { id: "whatsapp", label: "WhatsApp" }, { id: "telegram", label: "Telegram" },
+  { id: "instagram", label: "Instagram" }, { id: "facebook", label: "Facebook" },
+  { id: "tiktok", label: "TikTok" }, { id: "marketplace", label: "Online marketplace" },
+  { id: "website", label: "Website or app" }, { id: "phone_sms", label: "Phone call or SMS" },
+  { id: "email", label: "Email" }, { id: "other", label: "Other" },
 ];
 
-export const EVIDENCE = [
+export const SCAM_EVIDENCE = [
   { id: "chat_screenshots", label: "Screenshots of the conversation" },
   { id: "payment_proof", label: "Proof of payment (receipt, transfer slip, app history)" },
   { id: "scammer_account", label: "The scammer's bank or e-wallet account number and name" },
@@ -55,152 +61,66 @@ export const EVIDENCE = [
   { id: "call_log", label: "Call log or SMS showing the number that contacted you" },
 ];
 
-// Where a victim can go. `source` says which public document the description comes
-// from, so a maintainer can re-check it. `confirmed` is false when the address was
-// found but its own page could not be read automatically.
-export const RESOURCES = [
-  {
-    id: "bank",
-    name: "Your bank or e-wallet provider",
-    url: null,
-    summary:
-      "Call the official number in your banking app or on your card. Give the recipient's name and account number, your proof of transfer and a short account of what happened. The bank can sometimes block the receiving account.",
-    source: "VIDA, Complete Guide to Reporting Online Scams (https://vida.id/en/blog/complete-guide-to-reporting-online-scams)",
-    confirmed: true,
-  },
-  {
-    id: "cekrekening",
-    name: "CekRekening.id",
-    url: "https://cekrekening.id",
-    summary:
-      "Government site run by the Ministry of Communication and Digital Affairs (Komdigi). Look up an account number and report accounts used in online crime, with evidence.",
-    source: "VIDA guide (see above); Sinergi International Journal of Communication Sciences",
-    confirmed: true,
-  },
-  {
-    id: "iasc",
-    name: "Indonesia Anti-Scam Centre (IASC), OJK",
-    url: "https://iasc.ojk.go.id",
-    summary:
-      "National scam response centre under the Financial Services Authority (OJK). Works with banks to block accounts linked to reported scams.",
-    source: "News reports by Kompas, RRI and Jakarta Globe (2025 to 2026). The address was not opened automatically: confirm it on ojk.go.id.",
-    confirmed: false,
-  },
-  {
-    id: "lapor",
-    name: "LAPOR! (lapor.go.id)",
-    url: "https://www.lapor.go.id",
-    summary:
-      "Government complaint portal. Choose the category for online fraud; the report is forwarded to the relevant agency.",
-    source: "VIDA guide (see above)",
-    confirmed: true,
-  },
-  {
-    id: "ojk_swi",
-    name: "OJK Investment Alert Task Force",
-    url: "https://ojk.go.id",
-    summary:
-      "For fake investments and illegal lenders. Check whether a platform is licensed and report it.",
-    source: "VIDA guide (see above)",
-    confirmed: true,
-  },
-  {
-    id: "police_cyber",
-    name: "Police cyber patrol (patrolisiber.id)",
-    url: "https://patrolisiber.id",
-    summary:
-      "Police channel for cybercrime. Bring proof of payment, screenshots, the scammer's account or phone number and a written timeline.",
-    source: "VIDA guide (see above). The address is listed in search results but the page blocks automated reading: confirm it before relying on it.",
-    confirmed: false,
-  },
-  {
-    id: "platform",
-    name: "The platform where it happened",
-    url: null,
-    summary:
-      "Report the seller, profile or app inside the marketplace, social network or messaging app. Most have a fraud report function.",
-    source: "VIDA guide (see above)",
-    confirmed: true,
-  },
+export const THEFT_EVIDENCE = [
+  { id: "property_photos", label: "Property photos" },
+  { id: "ownership_records", label: "Ownership records" },
+  { id: "identifying_numbers", label: "Identifying numbers (plate, frame, engine, serial or IMEI)" },
+  { id: "cctv_details", label: "Nearby CCTV details and retention contact" },
+  { id: "witness_details", label: "Witness details, if safely available" },
 ];
 
-// First-hour steps. `when(draft)` decides whether a step applies to this victim.
-const moneySent = (draft) =>
-  PAYMENT_METHODS.some((m) => m.id === draft.paymentMethod && m.moneySent);
-const dataShared = (draft) =>
-  ["phishing", "impersonation", "fake_job", "illegal_loan"].includes(draft.scamType);
-const financialScheme = (draft) =>
-  ["fake_investment", "illegal_loan"].includes(draft.scamType);
+export const EVIDENCE = [...SCAM_EVIDENCE, ...THEFT_EVIDENCE];
+
+export function evidenceForDraft(draft) {
+  if (draft.incidentKind === "physical_theft") return THEFT_EVIDENCE;
+  if (draft.incidentKind === "online_scam") return SCAM_EVIDENCE;
+  return [];
+}
+
+// Existing scam references are retained. `confirmed: false` means the address still
+// needs manual confirmation; it must not be presented as verified.
+export const RESOURCES = [
+  { id: "bank", name: "Your bank or e-wallet provider", url: null, source: "VIDA, Complete Guide to Reporting Online Scams (https://vida.id/en/blog/complete-guide-to-reporting-online-scams)", confirmed: true },
+  { id: "cekrekening", name: "CekRekening.id", url: "https://cekrekening.id", source: "VIDA guide; Sinergi International Journal of Communication Sciences", confirmed: true },
+  { id: "iasc", name: "Indonesia Anti-Scam Centre (IASC), OJK", url: "https://iasc.ojk.go.id", source: "News reports by Kompas, RRI and Jakarta Globe (2025–2026); verify through ojk.go.id", confirmed: false },
+  { id: "lapor", name: "LAPOR! (lapor.go.id)", url: "https://www.lapor.go.id", source: "VIDA guide", confirmed: true },
+  { id: "ojk_swi", name: "OJK Investment Alert Task Force", url: "https://ojk.go.id", source: "VIDA guide", confirmed: true },
+  { id: "police_cyber", name: "Police cyber patrol (patrolisiber.id)", url: "https://patrolisiber.id", source: "VIDA guide; address must be confirmed before relying on it", confirmed: false },
+  { id: "platform", name: "The platform where it happened", url: null, source: "VIDA guide", confirmed: true },
+  { id: "polri", name: "Indonesian National Police (Polri)", url: "https://polri.go.id", source: "Official Polri site", confirmed: true },
+  { id: "spkt_document", name: "Polri-hosted SPKT service document", url: "https://pid.kepri.polri.go.id/wp-content/uploads/2017/10/ISO-LANTAS-INTEL-DAN-SPKT.pdf", source: "Official Polri-hosted document", confirmed: true },
+  { id: "crime_guidance", name: "UK government guidance on reporting crime in Indonesia", url: "https://www.gov.uk/guidance/indonesia-reporting-a-crime-or-police-misconduct", source: "UK government guidance", confirmed: true },
+];
+
+const isScam = (draft) => draft.incidentKind === "online_scam";
+const isTheft = (draft) => draft.incidentKind === "physical_theft";
+const moneySent = (draft) => isScam(draft) && PAYMENT_METHODS.some((m) => m.id === draft.paymentMethod && m.moneySent);
+const dataShared = (draft) => isScam(draft) && ["phishing", "impersonation", "fake_job", "illegal_loan"].includes(draft.scamType);
+const financialScheme = (draft) => isScam(draft) && ["fake_investment", "illegal_loan"].includes(draft.scamType);
 
 export const STEPS = [
-  {
-    id: "stop_contact",
-    title: "Stop and do not send anything more",
-    detail:
-      "Do not reply to demands for more money, fees, codes or OTPs. Keep the conversation: you will need it.",
-    when: () => true,
-    resources: [],
-  },
-  {
-    id: "call_bank",
-    title: "Call your bank or e-wallet provider now",
-    detail:
-      "Speed matters: a pending payment can sometimes still be stopped, or the receiving account blocked.",
-    when: moneySent,
-    resources: ["bank"],
-  },
-  {
-    id: "secure_accounts",
-    title: "Secure your accounts",
-    detail:
-      "Change passwords for any account whose login or OTP you shared, turn on two-step verification, and tell your bank if you shared card or banking details. General safety advice, not an official procedure.",
-    when: dataShared,
-    resources: ["bank"],
-  },
-  {
-    id: "preserve_evidence",
-    title: "Preserve the evidence",
-    detail:
-      "Take screenshots of chats, profiles, listings and payment history. Do not delete anything.",
-    when: () => true,
-    resources: [],
-  },
-  {
-    id: "report_account",
-    title: "Report the receiving account",
-    detail:
-      "Check and report the scammer's account number on CekRekening.id, and report to the Indonesia Anti-Scam Centre.",
-    when: moneySent,
-    resources: ["cekrekening", "iasc"],
-  },
-  {
-    id: "report_financial",
-    title: "Report the scheme to the financial regulator",
-    detail:
-      "Fake investments and illegal lenders can be reported to OJK's Investment Alert Task Force.",
-    when: financialScheme,
-    resources: ["ojk_swi"],
-  },
-  {
-    id: "report_platform",
-    title: "Report it on the platform",
-    detail: "Use the fraud report function of the app, marketplace or network where it happened.",
-    when: () => true,
-    resources: ["platform"],
-  },
-  {
-    id: "report_police",
-    title: "File a police report",
-    detail:
-      "Bring your proof of payment, screenshots, the scammer's account or phone number and a written timeline. You can also file through LAPOR!.",
-    when: () => true,
-    resources: ["police_cyber", "lapor"],
-  },
+  { id: "stop_contact", title: "Stop and do not send anything more", detail: "Do not reply to demands for more money, fees, passwords, card details, PINs or one-time codes. Keep the conversation.", when: isScam, resources: [] },
+  { id: "call_bank", title: "Call your bank or e-wallet provider now", detail: "Use the official number in the app or on your card. A pending payment may still be stopped or the receiving account flagged.", when: moneySent, resources: ["bank"] },
+  { id: "secure_accounts", title: "Secure your accounts", detail: "Change affected passwords, turn on two-step verification, and tell your bank if banking access may be exposed.", when: dataShared, resources: ["bank"] },
+  { id: "preserve_scam_evidence", title: "Preserve the evidence", detail: "Take screenshots of chats, profiles, listings and payment history. Do not delete anything.", when: isScam, resources: [] },
+  { id: "report_account", title: "Report the receiving account", detail: "Check and report the account on CekRekening.id and consider IASC. The IASC address is not confirmed here; verify it through OJK.", when: moneySent, resources: ["cekrekening", "iasc"] },
+  { id: "report_financial", title: "Report the scheme to the financial regulator", detail: "Fake investments and illegal lenders can be reported to OJK.", when: financialScheme, resources: ["ojk_swi"] },
+  { id: "report_platform", title: "Report it on the platform", detail: "Use the fraud-report function of the app, marketplace or network where it happened.", when: isScam, resources: ["platform"] },
+  { id: "report_cyber", title: "File a police report", detail: "Bring proof of payment, screenshots, identifiers and a written timeline. Police cyber patrol is unconfirmed here; verify the channel before relying on it.", when: isScam, resources: ["police_cyber", "lapor"] },
+
+  { id: "theft_safety", title: "Move to safety and call 110 or 112 if needed", detail: "If anyone is in danger or the theft is in progress, move to safety and call police on 110 or national emergency on 112.", when: isTheft, resources: ["polri"] },
+  { id: "theft_preserve", title: "Preserve the scene and evidence", detail: "Do not confront a suspect. Avoid disturbing the scene and safely preserve photos, video and other evidence.", when: isTheft, resources: [] },
+  { id: "theft_time_location", title: "Note the exact time and location", detail: "Write down when and where the property was last seen and when the theft was discovered.", when: isTheft, resources: [] },
+  { id: "theft_cctv", title: "Seek and retain nearby CCTV", detail: "Identify nearby cameras and promptly ask the owner to retain footage. Do not put yourself at risk.", when: isTheft, resources: [] },
+  { id: "theft_ownership", title: "Gather ownership and identifying numbers", detail: "Prepare photos, receipts or registration records, plus plate, frame, engine, serial or IMEI numbers where applicable.", when: isTheft, resources: [] },
+  { id: "theft_real_report", title: "Make a real report at the nearest Polsek/Polres SPKT", detail: "This is a non-official preparation checklist, not guaranteed filing requirements. Requirements vary locally; confirm them with the nearest SPKT and retain the official report record.", when: isTheft, resources: ["polri", "spkt_document", "crime_guidance"] },
+  { id: "theft_insurer", title: "Contact the insurer or finance provider if applicable", detail: "Use the provider's official channel and ask what documents and deadlines apply.", when: isTheft, resources: [] },
+  { id: "theft_financial_access", title: "Contact your bank or payment provider immediately", detail: "Financial access may be at risk through the stolen property. Use an official number, secure access and ask the provider what to do next.", when: (draft) => isTheft(draft) && draft.financialAccessAtRisk, resources: ["bank"] },
 ];
 
 export const LIMITS = [
   "This site is independent. It is not run by the police, a bank or the government.",
-  "It does not send your report to anyone. The submit button is a demonstration.",
-  "It cannot recover money, trace a scammer or give legal advice.",
-  "Nothing you type is stored on a server. Your draft lives in this browser tab only.",
+  "It shares only with fictional demonstration desks after explicit approval.",
+  "It cannot recover property or money, trace a suspect or give legal advice.",
+  "The draft lives in this browser tab only.",
 ];

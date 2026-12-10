@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>General Police Desk (Demo): physical-theft report preparation</title>
+    <meta name="description" content="A fictional general police front desk demonstration with preparation guidance for physical-theft reports, especially stolen motorcycles. It is not the police." />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-head">
+      <div class="wrap">
+        <span class="mark" aria-hidden="true">GP</span>
+        <div>
+          <h1>General Police Desk (Demo)</h1>
+          <p class="role">Mock general police front desk</p>
+        </div>
+        <span class="demo-banner">Demonstration only</span>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <p class="notice">
+        This is a fictional demonstration. It is not the police, it has no connection to a real
+        agency, and nothing submitted here reaches a real agency. It cannot create an official report.
+      </p>
+
+      <section class="card" aria-labelledby="urgent-title">
+        <h2 id="urgent-title">Act first</h2>
+        <ul id="urgent"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="bring-title">
+        <h2 id="bring-title">Prepare for a real physical-theft report</h2>
+        <p>This is a non-official preparation checklist. Requirements vary; confirm them with your nearest Polsek/Polres SPKT.</p>
+        <div class="field">
+          <label for="type">Stolen property</label>
+          <select id="type"></select>
+        </div>
+        <ul id="bring"></ul>
+        <h3 id="extra-title" hidden>Additional preparation for this property</h3>
+        <ul id="extra"></ul>
+        <p class="sources" id="checked"></p>
+      </section>
+
+      <section class="card" aria-labelledby="how-title">
+        <h2 id="how-title">How this fictional demo works</h2>
+        <ol id="process"></ol>
+        <p class="sources">This desk is not the police. Demo reports stay in browser storage and reach no real agency.</p>
+      </section>
+
+      <section class="card" aria-labelledby="real-title">
+        <h2 id="real-title">Real reporting and sources</h2>
+        <p>
+          If anyone is in danger or a theft is in progress, call 110/112 first. Preserve the scene and evidence,
+          seek nearby CCTV, note the exact time and location, and gather ownership records and identifying numbers.
+          Make a real report through the nearest Polsek/Polres SPKT. Requirements vary and should be confirmed locally.
+        </p>
+        <ul id="source-list"></ul>
+      </section>
+    </main>
+
+    <footer class="wrap foot">
+      <p>Fictional Civic Bridge demonstration. Not the police; no submission reaches a real agency. Open source (MIT).</p>
+    </footer>
+
+    <script type="module" src="js/public.js"></script>
+  </body>
+</html>
