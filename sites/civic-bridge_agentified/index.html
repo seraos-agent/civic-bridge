@@ -148,6 +148,7 @@
               <button type="button" class="chip" data-prompt="My motorcycle was stolen. Help me prepare the details and next steps without asking for more location information than needed.">My motorcycle was stolen</button>
               <button type="button" class="chip" data-prompt="What evidence should I collect before I report an incident?">What evidence should I keep?</button>
               <button type="button" class="chip" data-prompt="Three days ago I paid 500,000 rupiah by bank transfer to an Instagram seller who never sent my order. Write my report.">Write my report</button>
+              <button type="button" class="chip" data-goto="details">Fill all details at once</button>
             </div>
             <p class="fineprint">
               Civic Bridge can make mistakes. Check official sources. Messages go to the AI provider you
@@ -259,6 +260,27 @@
               <h2 id="h-steps">Next steps</h2>
               <p class="hint">This list changes with your answers. Check each official site before you act.</p>
               <ol id="steps-list" class="steps"></ol>
+              <section class="station-finder" aria-labelledby="station-finder-title">
+                <h3 id="station-finder-title">Find a nearby Polsek or Polres</h3>
+                <p class="hint">
+                  Optional. Enter only a city or district. Civic Bridge sends no location to the AI or a demo desk.
+                  Opening a result sends your search to Google Maps, which applies its own privacy policy.
+                </p>
+                <form id="police-station-form" class="station-form">
+                  <label for="police-area">City or district</label>
+                  <div class="station-controls">
+                    <input id="police-area" type="text" maxlength="120" autocomplete="address-level2" placeholder="Example: Sleman, Yogyakarta" />
+                    <button type="submit" class="button">Search map</button>
+                  </div>
+                </form>
+                <div class="actions">
+                  <a id="police-nearby" class="button quiet" href="https://www.google.com/maps/search/?api=1&amp;query=Polsek%20Polres%20terdekat" target="_blank" rel="noopener noreferrer">Use my location in Maps</a>
+                  <a class="button quiet" href="https://polri.go.id" target="_blank" rel="noopener noreferrer">Verify through Polri</a>
+                </div>
+                <p id="police-station-status" class="hint" role="status">
+                  Map results are approximate. The nearest office may not be the right jurisdiction; confirm the address, service and reporting location through official Polri channels. In danger, call 110 or 112.
+                </p>
+              </section>
               <div class="page-next">
                 <button type="button" class="button primary" data-goto="evidence">Collect evidence <svg class="icon"><use href="#i-arrow" /></svg></button>
               </div>
@@ -354,6 +376,7 @@
 
     <script type="module" src="script.js"></script>
     <script type="module" src="shell.js"></script>
+    <script type="module" src="station-finder.js"></script>
     <script type="module" src="site.js"></script>
   </body>
 </html>

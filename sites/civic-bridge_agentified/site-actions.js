@@ -24,7 +24,7 @@ class SiteActions {
   static updateDraftAction() {
     return {
       name: "update_draft",
-      description: "Call only when the visitor asks or gives report facts. Set incidentKind for an explicit or unambiguous case; ask when it is ambiguous. Switching kind clears the other path. Never ask for passwords, card details, PINs, OTPs or identity/contact data. Theft location may stay general. Sends nothing.",
+      description: "Call only when the visitor asks or gives report facts. When facts are given, call immediately in the same turn before asking them to repeat anything. Set incidentKind for an explicit or unambiguous case; ask when ambiguous. Switching kind clears the other path. Never ask for passwords, card details, PINs, OTPs or identity/contact data. Theft location may stay general. Sends nothing.",
       effect: "write",
       inputSchema: {
         type: "object", additionalProperties: false,

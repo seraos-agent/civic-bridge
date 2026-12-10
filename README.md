@@ -48,6 +48,20 @@ A stolen phone can also flag that financial access may be at risk. Civic Bridge 
 visitor to contact the real bank or payment provider through an official channel, but the physical-
 theft report still routes only to the General Police Desk demo.
 
+## Conversational intake and manual control
+
+The assistant uses the conversation first. It saves explicit facts before asking for them again. For
+example, “my motorcycle was stolen” fills `physical_theft` and `motorcycle`, then asks at most two
+related missing questions. It handles immediate danger first and groups the remaining intake into
+short rounds. The full form is still available through **Fill all details at once** for speed,
+correction or use without AI.
+
+The **Next steps** page also has an optional Polsek/Polres map search. Civic Bridge reads no device
+coordinates and sends no area to the AI or a demo desk. A city/district query leaves the page only
+when the visitor submits it; “Use my location in Maps” leaves location handling to Google Maps. Map
+results are approximate and must be verified through official Polri channels. The nearest office may
+not be the correct jurisdiction.
+
 ## Run with local Qwen
 
 Put an Alibaba Cloud Model Studio International key in the ignored root file `.env.local`:
@@ -88,8 +102,8 @@ and remove the saved setup when testing is finished.
 
 ## The demo, step by step
 
-1. Describe what happened or fill in **Details**. Choose online scam or physical theft; only relevant
-   fields and evidence appear.
+1. Describe what happened. The assistant saves clear facts immediately and asks only short groups of
+   missing questions; **Fill all details at once** opens the full manual form.
 2. Review sourced **Next steps**. Physical-theft preparation is explicitly non-official and directs a
    real case to the nearest Polsek/Polres SPKT.
 3. Ask what an eligible desk needs. The assistant calls that desk's own agent network only after the
@@ -176,7 +190,7 @@ These online-scam channels remain marked unconfirmed in the interface:
 
 | Part | State |
 | --- | --- |
-| Civic Bridge forms, routing, assistant and three admin roles | Built. 30 tests pass |
+| Civic Bridge forms, conversational intake, routing, assistant and three admin roles | Built. 31 tests pass |
 | Cybercrime and Bank Fraud demo desks | Built. 13 tests each |
 | General Police demo desk | Built. 12 tests pass |
 | Local Qwen `qwen3.8-flash` | Live completion, streaming and tool calling verified |

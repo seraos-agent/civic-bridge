@@ -93,6 +93,12 @@ export class App {
       requiredFieldCount: required.length, completedFieldCount: required.length - missing.length,
       evidence: evidenceForDraft(this.draft).map((item) => ({ ...item, have: this.evidence.has(item.id) })),
       steps: this.applicableSteps(), emergency: EMERGENCY, referenceLastChecked: LAST_CHECKED,
+      stationFinder: {
+        page: "Next steps",
+        input: "city or district only",
+        privacy: "Civic Bridge does not read coordinates or send the area to the AI or a demo desk. A map search leaves the site only after the visitor clicks.",
+        warning: "Map results are approximate; verify the office, service and reporting location through official Polri channels.",
+      },
       sharedWith: this.sharesSummary(),
     };
   }

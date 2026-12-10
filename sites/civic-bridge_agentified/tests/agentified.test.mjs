@@ -21,6 +21,7 @@ import { StubElement } from "./stub_element.mjs";
 import { StubOption } from "./stub_option.mjs";
 import { ScriptedModel } from "./scripted_model.mjs";
 import { deskById } from "../desks.js";
+import { policeStationMapUrl } from "../station-finder.js";
 
 const NETWORK_NAME = "civic_bridge";
 const READ_ACTION = "get_case_state";
@@ -1005,6 +1006,21 @@ class AgentifiedSiteTest {
    * so a syntax error in them already fails here.) shell.js has no import or export, so it is
    * compiled as a script: new Script() throws a SyntaxError and runs nothing.
    */
+  static async testPoliceStationFinderKeepsLocationOutOfTheApp() {
+    assert.equal(policeStationMapUrl(""), null);
+    assert.equal(policeStationMapUrl("x".repeat(121)), null);
+    const url = new URL(policeStationMapUrl("  Sleman,   Yogyakarta  "));
+    assert.equal(url.origin, "https://www.google.com");
+    assert.equal(url.searchParams.get("api"), "1");
+    assert.equal(url.searchParams.get("query"), "Polsek Polres Sleman, Yogyakarta");
+    assert.ok(!url.href.includes("latitude") && !url.href.includes("longitude"));
+    const page = await readFile(new URL("../index.html", import.meta.url), "utf8");
+    for (const id of ["police-station-form", "police-area", "police-nearby", "police-station-status"]) {
+      assert.ok(page.includes(`id="${id}"`), `station finder is missing #${id}`);
+    }
+    assert.match(page, /station-finder\.js/);
+  }
+
   static async testShellParsesAndIdsExist() {
     const shell = await readFile(new URL("../shell.js", import.meta.url), "utf8");
     assert.doesNotThrow(() => new Script(shell, {filename: "shell.js"}), "shell.js has a syntax error.");
@@ -1427,6 +1443,7 @@ test("a visitor typing in the page's form keeps focus when a consent card appear
 test("a draft with missing fields is refused with the site's reason", AgentifiedSiteTest.testMissingFieldsAreRefused);
 test("the evidence write ticks items and refuses an unknown one", AgentifiedSiteTest.testEvidenceWrite);
 test("the report text comes from the draft and is not an official form", AgentifiedSiteTest.testReportText);
+test("the police-station finder builds an explicit map search without reading coordinates", AgentifiedSiteTest.testPoliceStationFinderKeepsLocationOutOfTheApp);
 test("shell.js parses and the ids it looks up exist", AgentifiedSiteTest.testShellParsesAndIdsExist);
 test("incident-kind switching clears incompatible fields and updates dynamic progress", AgentifiedSiteTest.testIncidentSwitchClearsIncompatibleFields);
 test("desk eligibility matrix is deterministic and enforced before transport", AgentifiedSiteTest.testEligibilityMatrixAndEnforcement);

@@ -148,6 +148,15 @@ details.more > .grid { margin-top: 14px; }
 .unconfirmed { color: var(--text-3); font-style: italic; font-size: 12px; }
 .sep { color: var(--text-3); }
 
+.station-finder { margin-top: 22px; padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-2); }
+.station-finder h3 { margin: 0 0 4px; font-size: 16px; }
+.station-finder > .hint { margin: 0 0 14px; }
+.station-form label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.station-controls { display: flex; gap: 8px; align-items: center; }
+.station-controls input { flex: 1; min-width: 0; }
+.station-finder .actions { margin-top: 10px; }
+#police-station-status { margin-top: 12px; }
+
 .checks { display: grid; gap: 10px; }
 .check { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-2); }
 .check input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--accent); }
@@ -286,6 +295,8 @@ body > dialog button { margin-right: 8px; }
   .emergency span:first-of-type { display: none; }
   .page-inner { padding: 22px 16px 48px; }
   .grid { grid-template-columns: 1fr; }
+  .station-controls { align-items: stretch; flex-direction: column; }
+  .station-controls .button { justify-content: center; }
   #agent-app .ns-msgs { padding: 16px; }
   #agent-app .ns-inputbar { padding: 8px 14px; flex-wrap: wrap; }
   
