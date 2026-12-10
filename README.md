@@ -108,8 +108,9 @@ and remove the saved setup when testing is finished.
    real case to the nearest Polsek/Polres SPKT.
 3. Ask what an eligible desk needs. The assistant calls that desk's own agent network only after the
    visitor accepts a consent card. The partner request carries no report or personal details.
-4. Ask to share or press **Share report**. Ineligible desk buttons stay disabled, and server-side page
-   code rejects a wrong destination even if a model calls it directly.
+4. The **Send to desks** menu and **Share with a desk** button stay locked until every required field
+   is complete. Ineligible desk buttons stay disabled, and page code rejects a wrong destination even
+   if a model calls it directly.
 5. Review the approval card. It names the destination and shows every report field that will cross to
    that fictional desk. Nothing is sent until approval.
 6. Switch to the matching demo admin role, update the status, then ask the assistant to read it back.

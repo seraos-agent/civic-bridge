@@ -78,7 +78,13 @@ function closeSidebar() {
   byId("scrim").hidden = true;
 }
 
+function caseReady() {
+  const bar = byId("progress-bar");
+  return Number(bar.getAttribute("value")) >= Number(bar.getAttribute("max"));
+}
+
 function showView(name, options = {}) {
+  if (name === "send" && !caseReady()) name = "details";
   if (!VIEWS[name]) name = "chat";
   current = name;
   const visible = VIEWS[name].id;
@@ -125,8 +131,7 @@ for (const button of document.querySelectorAll("[data-goto]")) {
 
 // The progress chip opens the Details page, or the Report once the required details are in.
 function caseView() {
-  const bar = byId("progress-bar");
-  return Number(bar.getAttribute("value")) >= Number(bar.getAttribute("max")) ? "report" : "details";
+  return caseReady() ? "report" : "details";
 }
 byId("case-chip").addEventListener("click", () => showView(caseView()));
 

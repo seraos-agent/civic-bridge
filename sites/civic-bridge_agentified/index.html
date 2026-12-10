@@ -60,7 +60,7 @@
             <svg class="icon"><use href="#i-report" /></svg><span>Report</span>
             <span class="nav-dot" id="nav-report-dot" data-ready="false" aria-hidden="true"></span>
           </button>
-          <button type="button" class="nav-item" data-nav="send">
+          <button type="button" class="nav-item" id="nav-send" data-nav="send" disabled aria-disabled="true">
             <svg class="icon"><use href="#i-send" /></svg><span>Send to desks</span>
           </button>
           <p class="nav-label">Switch role</p>
@@ -307,10 +307,11 @@
               <pre id="report-preview" class="preview" tabindex="0"></pre>
               <div class="actions">
                 <button type="button" id="copy-report" class="button">Copy report</button>
-                <button type="button" class="button primary" data-goto="send">Share with a desk <svg class="icon"><use href="#i-arrow" /></svg></button>
+                <button type="button" id="report-share" class="button primary" data-goto="send" disabled>Share with a desk <svg class="icon"><use href="#i-arrow" /></svg></button>
                 <button type="button" id="clear-draft" class="button quiet">Start over</button>
               </div>
               <p id="submit-note" class="hint"></p>
+              <p id="report-share-note" class="hint">Complete the required details before opening Send to desks.</p>
               <p class="page-foot">
                 Reference data last checked 10 December 2026. Civic Bridge cannot send official reports,
                 recover property or money, or give legal advice.

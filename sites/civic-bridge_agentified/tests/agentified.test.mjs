@@ -1255,6 +1255,9 @@ class AgentifiedSiteTest {
     await dispatchToolCall(approved, write, {narrative: ""}, null, []);
     const state = await AgentifiedSiteTest.readState(registry);
     assert.deepEqual(state.missingFields, ["narrative"]);
+    assert.equal(document.getElementById("report-share").disabled, true);
+    assert.equal(document.getElementById("nav-send").disabled, true);
+    assert.equal(document.getElementById("report-share-note").hidden, false);
     const args = AgentifiedSiteTest.irreversibleArguments(state);
     const content = AssistantMount.dialogContent({
       action: IRREVERSIBLE_ACTION,
@@ -1269,6 +1272,9 @@ class AgentifiedSiteTest {
     assert.deepEqual(await AgentifiedSiteTest.readState(registry), state);
     await AgentifiedSiteTest.arrangeIrreversibleState(registry);
     assert.deepEqual((await AgentifiedSiteTest.readState(registry)).missingFields, []);
+    assert.equal(document.getElementById("report-share").disabled, false);
+    assert.equal(document.getElementById("nav-send").disabled, false);
+    assert.equal(document.getElementById("report-share-note").hidden, true);
   }
 
   /**

@@ -398,13 +398,25 @@ export class App {
     byId("report-preview").textContent = this.generateReportText();
 
     const required = this.requiredFields(); const missing = this.missingFields(); const done = required.length - missing.length;
+    const ready = done === required.length;
     const bar = byId("progress-bar"); bar.setAttribute("max", String(required.length)); bar.setAttribute("value", String(done));
-    byId("progress-label").textContent = done === required.length ? "Case ready" : `${done}/${required.length} details`;
+    byId("progress-label").textContent = ready ? "Case ready" : `${done}/${required.length} details`;
     byId("nav-count").textContent = `${done}/${required.length}`;
-    byId("nav-report-dot").setAttribute("data-ready", String(done === required.length));
+    byId("nav-report-dot").setAttribute("data-ready", String(ready));
     const labels = { incidentKind: "incident kind", scamType: "scam type", theftType: "stolen property type", incidentDate: "date", paymentMethod: "payment method", incidentLocation: "incident location", propertyDescription: "property description", narrative: "what happened" };
     byId("submit-note").textContent = missing.length ? `Still needed: ${missing.map((field) => labels[field]).join(", ")}. Add them on the Details page, or tell the assistant.` : "Ready. Share it with an eligible desk, or copy it.";
-    this.#renderDesks(byId("desk-list"), missing.length === 0);
+    const reportShare = byId("report-share");
+    reportShare.disabled = !ready;
+    reportShare.setAttribute("aria-disabled", String(!ready));
+    const sendNav = byId("nav-send");
+    sendNav.disabled = !ready;
+    sendNav.setAttribute("aria-disabled", String(!ready));
+    const shareNote = byId("report-share-note");
+    shareNote.hidden = ready;
+    shareNote.textContent = missing.length
+      ? `Complete these required details before opening Send to desks: ${missing.map((field) => labels[field]).join(", ")}.`
+      : "";
+    this.#renderDesks(byId("desk-list"), ready);
   }
 
   #renderDesks(container, complete) {
