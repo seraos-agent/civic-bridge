@@ -423,7 +423,10 @@ export class App {
     const ready = done === required.length;
     const bar = byId("progress-bar"); bar.setAttribute("max", String(required.length)); bar.setAttribute("value", String(done));
     byId("progress-label").textContent = ready ? t("progress.ready") : t("progress.count", { done, total: required.length });
-    byId("nav-count").textContent = `${done}/${required.length}`;
+    // Before the visitor says what happened, "0/1" means nothing, so the counters stay hidden.
+    const started = Boolean(this.draft.incidentKind);
+    byId("case-chip").hidden = !started;
+    byId("nav-count").textContent = started ? `${done}/${required.length}` : "";
     byId("nav-report-dot").setAttribute("data-ready", String(ready));
     byId("submit-note").textContent = missing.length ? t("report.stillNeeded", { fields: fieldNames(missing) }) : t("report.ready");
     const reportShare = byId("report-share");

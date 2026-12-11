@@ -75,7 +75,6 @@ document.addEventListener("language-changed", () => {
   byId("view-title").textContent = t(`view.${current}`);
   syncAiStatus();
   setSummaryExpanded(byId("case-summary").dataset.expanded === "true");
-  if (!byId("toast").hidden) showToast();
 });
 
 // ---- Pages in the main area ----------------------------------------------------
@@ -142,7 +141,6 @@ function showView(name, options = {}) {
     else item.removeAttribute("aria-current");
   }
   byId("view-title").textContent = t(`view.${name}`);
-  byId("toast").hidden = true;
   closeSidebar();
   try {
     history.replaceState(null, "", name === "chat" ? location.pathname + location.search : `#${name}`);
@@ -216,27 +214,6 @@ byId("case-summary-toggle").addEventListener("click", () => {
 });
 narrowScreen.addEventListener("change", (event) => setSummaryExpanded(!event.matches));
 
-// ---- "Case updated" notice -------------------------------------------------------
-// When the assistant (or the page) changes the case while the chat is showing, say so,
-// because the case itself is on another page.
-
-let toastTimer = null;
-function showToast() {
-  const target = caseView();
-  byId("toast-text").textContent = target === "report" ? t("toast.ready") : t("toast.updated");
-  byId("toast-view").textContent = target === "report" ? t("toast.viewReport") : t("toast.viewDetails");
-  byId("toast-view").dataset.goto = target;
-  byId("toast").hidden = false;
-}
-document.addEventListener("case-updated", () => {
-  if (current !== "chat") return;
-  showToast();
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { byId("toast").hidden = true; }, 8000);
-});
-byId("toast-view").addEventListener("click", () => showView(byId("toast-view").dataset.goto || "details"));
-byId("toast-close").addEventListener("click", () => { byId("toast").hidden = true; });
-
 // ---- Incomplete report -------------------------------------------------------------
 // Submit refuses a report with missing details. The reason is written on the Details page, so
 // open it and put the cursor in the first field that is missing.
@@ -263,21 +240,50 @@ const KEY_LABELS = { missing: "key.missing", ready: "key.ready", pending: "key.p
 // The runtime's words for "nothing set up yet", which the sidebar says in the visitor's language.
 const NO_PROVIDER = new Set(["", "no key yet"]);
 
+// The runtime's "In use" text without its prefix, or "" when nothing is set up.
+function inUseText() {
+  const inUse = byId("ns-in-use");
+  const text = inUse ? inUse.textContent.trim().replace(/^In use:\s*/, "") : "";
+  return NO_PROVIDER.has(text) ? "" : text;
+}
+
+/**
+ * A short sidebar line from the runtime's "In use" text, such as
+ * "dashscope-intl.aliyuncs.com · qwen3.8-flash · key …abcd" or
+ * "alibaba/qwen3.8-flash (this site's model) · paid for by this site, no key needed".
+ * It keeps the provider and the model, drops the key part and the vendor prefix, and says
+ * when the site provides the model.
+ */
+function providerSummary(text) {
+  if (!text) return "";
+  const parts = text.split(" · ").map((part) => part.trim()).filter(Boolean);
+  const siteFunded = parts.some((part) => /paid for by this site|via this site/i.test(part));
+  const kept = parts
+    .filter((part) => !/^key\b|paid for by this site|no key needed|via this site/i.test(part))
+    .map((part) => part.replace(/\s*\(this site's model\)\s*$/i, ""))
+    // "alibaba/qwen3.8-flash" reads as "qwen3.8-flash". A host such as "api.otari.ai" has no slash.
+    .map((part) => part.replace(/^[a-z0-9-]+\/(?=[^/\s]+$)/i, ""));
+  if (siteFunded) kept.push(t("nav.aiSiteFunded"));
+  return kept.join(" · ");
+}
+
 function syncKeyDot() {
   const badge = document.querySelector("#agent-app .ns-llmbadge");
   let state = "missing";
-  if (badge && badge.classList.contains("real")) state = "ready";
-  else if (badge && badge.classList.contains("pending")) state = "pending";
+  if (badge && badge.classList.contains("pending")) state = "pending";
+  else if ((badge && badge.classList.contains("real")) || (inUseText() && !(badge && badge.classList.contains("error")))) state = "ready";
   keyDot.dataset.state = state;
   keyDot.setAttribute("aria-label", t(KEY_LABELS[state]));
 }
 
 function syncProviderLine() {
-  const inUse = byId("ns-in-use");
-  const text = inUse ? inUse.textContent.trim().replace(/^In use:\s*/, "") : "";
+  const text = inUseText();
   const line = byId("nav-ai-provider");
-  const shown = NO_PROVIDER.has(text) ? t("nav.noAi") : text;
+  const shown = text ? providerSummary(text) : t("nav.noAi");
   if (line.textContent !== shown) line.textContent = shown;
+  // The full runtime line stays available on hover.
+  if (text) line.setAttribute("title", text);
+  else line.removeAttribute("title");
 }
 
 function syncAiStatus() {

@@ -94,6 +94,8 @@ svg.icon { width: 18px; height: 18px; flex: none; }
 .case-chip { display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--text-2); font: inherit; font-size: 13px; cursor: pointer; }
 .case-chip:hover { background: var(--bg-3); color: var(--text); }
 .case-chip progress { width: 54px; }
+/* On the chat page the case summary already shows the progress. */
+.main:has(#assistant[data-mode="chat"]:not([hidden])) .case-chip { display: none; }
 .emergency { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border: 1px solid var(--danger-border); border-radius: 999px; background: var(--danger-bg); color: var(--danger); font-size: 13px; text-decoration: none; white-space: nowrap; }
 .emergency strong { color: inherit; }
 .pulse { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: pulse 2s ease-in-out infinite; }
@@ -215,14 +217,46 @@ details.more > .grid { margin-top: 14px; }
 #agent-app .ns-turn-status { color: var(--text-3); }
 #agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
 
-#agent-app .ns-inputbar { border: 0; padding: 8px 24px 8px; max-width: 852px; width: 100%; margin: 0 auto; flex-wrap: nowrap; align-items: center; }
-#agent-app .ns-inputbar input { flex: 1 1 auto; padding: 14px 20px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-2); color: var(--text); font: inherit; font-size: 15px; }
+/* The input bar is one rounded field with icon buttons inside it. The runtime still writes
+   "Send" or "Update" into the send button; the text is hidden and its aria-label names it. */
+#agent-app .ns-inputbar {
+  display: flex; flex-wrap: nowrap; align-items: center; gap: 4px;
+  width: min(780px, calc(100% - 48px)); margin: 0 auto 6px; padding: 5px;
+  border: 1px solid var(--border); border-radius: 26px; background: var(--bg-2);
+  transition: border-color .15s, box-shadow .15s;
+}
+#agent-app .ns-inputbar:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, .2); }
+#agent-app .ns-inputbar[data-turn-active="true"] { border-color: var(--border); }
+#agent-app .ns-inputbar input {
+  flex: 1 1 auto; min-width: 0; padding: 10px 12px; border: 0; border-radius: 0;
+  background: transparent; color: var(--text); font: inherit; font-size: 15px;
+}
 #agent-app .ns-inputbar input::placeholder { color: var(--text-3); }
-#agent-app .ns-inputbar input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(37, 99, 235, .22); }
-#agent-app .ns-inputbar button { margin: 0; padding: 12px 22px; border-radius: 999px; font: inherit; font-weight: 600; }
-#agent-app #ns-newchat { background: transparent; color: var(--text-2); border: 1px solid var(--border); }
-#agent-app #ns-newchat:hover { background: var(--bg-3); color: var(--text); }
-#agent-app .ns-inputbar[data-turn-active="true"] { border: 0; }
+#agent-app .ns-inputbar input:focus, #agent-app .ns-inputbar[data-turn-active="true"] .ns-input { outline: none; box-shadow: none; }
+#agent-app .ns-inputbar button {
+  position: relative; flex: none; width: 40px; height: 40px; margin: 0; padding: 0;
+  border: 0; border-radius: 50%; font-size: 0; line-height: 0; cursor: pointer;
+}
+#agent-app .ns-inputbar button::before {
+  content: ""; position: absolute; inset: 0; margin: auto; width: 20px; height: 20px;
+  -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
+}
+#agent-app .ns-inputbar button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+#agent-app #ns-send { background: var(--accent); }
+#agent-app #ns-send:hover:not(:disabled) { background: var(--accent-hover); }
+#agent-app #ns-send::before {
+  background: #fff;
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M5 12l7-7 7 7'/%3E%3C/svg%3E");
+}
+#agent-app #ns-newchat { order: -1; background: transparent; }
+#agent-app #ns-newchat:hover:not(:disabled) { background: var(--bg-3); }
+#agent-app #ns-newchat::before {
+  background: var(--text-3);
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E");
+}
+#agent-app #ns-newchat:hover:not(:disabled)::before { background: var(--text); }
+/* "New chat" appears only once there is a conversation to clear. */
+.assistant:not(:has(.ns-msg.user)) #ns-newchat { display: none; }
 
 #agent-app .ns-llmbadge { background: transparent; border: 1px solid var(--border); color: var(--text-2); cursor: pointer; }
 #agent-app .ns-llmbadge.real { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
@@ -238,24 +272,26 @@ details.more > .grid { margin-top: 14px; }
 #agent-app .ns-widget label { margin: 0; font-weight: 400; }
 #agent-app input[type="checkbox"], #agent-app input[type="radio"] { width: auto; }
 
-.suggestions { display: flex; flex-wrap: wrap; gap: 8px; max-width: 852px; width: 100%; margin: 0 auto; padding: 0 24px 6px; }
+/* Prompt chips sit just above the input (chat-chrome.js moves them there) and leave once
+   the visitor has written. */
+.suggestions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: min(780px, calc(100% - 48px)); margin: 0 auto 10px; padding: 0; }
 .assistant:has(.ns-msg.user) .suggestions { display: none; }
-.chip { padding: 8px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-2); color: var(--text-2); font: inherit; font-size: 13px; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
-.chip:hover { background: var(--bg-3); color: var(--text); border-color: var(--accent); }
-.fineprint { max-width: 852px; width: 100%; margin: 0 auto; padding: 4px 24px 14px; text-align: center; font-size: 12px; color: var(--text-3); }
+.chip { padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--text-2); font: inherit; font-size: 13px; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+.chip:hover { background: var(--bg-2); color: var(--text); border-color: var(--text-3); }
+.fineprint { width: min(780px, calc(100% - 48px)); margin: 0 auto; padding: 2px 0 12px; text-align: center; font-size: 11.5px; line-height: 1.4; color: var(--text-3); }
 
-.toast { position: absolute; z-index: 20; left: 50%; bottom: 150px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 18px; border: 1px solid var(--border); border-radius: 999px; background: var(--elevated); color: var(--text); font-size: 13px; box-shadow: var(--shadow); white-space: nowrap; }
-.toast .button { padding: 6px 14px; font-size: 13px; }
-.toast .icon-button { width: 30px; height: 30px; }
 
 /* ---- Live case summary above the chat ------------------------------------------------- */
 /* A short card, so the chat below keeps its room: #agent-app still takes the rest (flex: 1). */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.case-summary { flex: none; max-width: 804px; width: calc(100% - 48px); margin: 12px auto 0; padding: 10px 14px; max-height: 34vh; overflow-y: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-2); font-size: 13px; }
+.case-summary { flex: none; width: min(780px, calc(100% - 48px)); margin: 12px auto 0; padding: 10px 14px; max-height: 34vh; overflow-y: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-2); font-size: 13px; }
 .case-summary[data-ready="true"] { border-color: var(--ok-border); }
 .case-summary-head { display: flex; align-items: center; gap: 10px; }
 .case-summary-title { margin-right: auto; font-weight: 600; color: var(--text); }
-.case-summary[data-empty="true"] .case-summary-title { font-weight: 400; color: var(--text-2); }
+/* Before there is a case, the greeting already says what to do; the sidebar's Details page is
+   the manual route. The card appears once the assistant or the form saves the incident kind. */
+.case-summary[data-empty="true"] { display: none; }
+.case-summary-title { min-width: 0; }
 .case-summary-progress { padding: 1px 9px; border: 1px solid var(--border); border-radius: 999px; color: var(--text-2); font-size: 12px; font-variant-numeric: tabular-nums; }
 .case-summary[data-ready="true"] .case-summary-progress { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok); }
 .case-summary-toggle { display: none; padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--text-2); font: inherit; font-size: 12px; cursor: pointer; }
@@ -266,12 +302,13 @@ details.more > .grid { margin-top: 14px; }
 .cs-field[data-state="saved"] { border-color: var(--ok-border); background: var(--ok-bg); color: var(--text); }
 .cs-field[data-state="saved"] .cs-mark { color: var(--ok); font-weight: 700; }
 .cs-field[data-state="missing"] { border-style: dashed; color: var(--text-3); }
+/* The title already names the incident kind and its type, so their chips would repeat it. */
+.cs-field[data-state="saved"]:is([data-field="incidentKind"], [data-field="scamType"], [data-field="theftType"]) { display: none; }
 .cs-hint { margin-top: 8px; color: var(--text-3); }
+/* While details are missing, the dashed chips already list them; the hint speaks once ready. */
+.case-summary[data-ready="false"] .cs-hint { display: none; }
 .cs-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .cs-actions .button { padding: 5px 14px; font-size: 13px; }
-.case-summary[data-empty="true"] { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.case-summary[data-empty="true"] .case-summary-head { flex: 1 1 260px; }
-.case-summary[data-empty="true"] .case-summary-body, .case-summary[data-empty="true"] .cs-actions { margin-top: 0; }
 .assistant[data-mode="settings"] .case-summary { display: none; }
 
 /* ---- Help under a provider error in the chat (ai-help.js) ------------------------------- */
@@ -290,7 +327,7 @@ details.more > .grid { margin-top: 14px; }
 .ai-help ul ul { margin-top: 4px; }
 .ai-help strong { color: var(--text); font-weight: 600; }
 .ai-help code { font: 12px/1.5 var(--mono); overflow-wrap: anywhere; color: var(--text); }
-.nav-sub { margin: -2px 12px 4px 42px; color: var(--text-3); font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
+.nav-sub { margin: -4px 12px 4px 42px; color: var(--text-3); font-size: 11.5px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* The settings page and the chat share one wrapper, because the runtime finds its panels inside it. */
 .settings-page { display: none; flex: 1; min-height: 0; overflow-y: auto; font-size: 14px; }
 .assistant[data-mode="settings"] .settings-page { display: block; }
@@ -298,7 +335,6 @@ details.more > .grid { margin-top: 14px; }
 .assistant[data-mode="settings"] [data-ns-slot="header"],
 .assistant[data-mode="settings"] .suggestions,
 .assistant[data-mode="settings"] .fineprint,
-.assistant[data-mode="settings"] .toast { display: none; }
 .settings-page .ns-settings { border: 0; font-size: 14px; color: var(--text); }
 .settings-page .ns-settings > summary { display: none; }
 .settings-page input, .settings-page select { background: var(--bg-2); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 10px 13px; font: inherit; max-width: 100%; }
@@ -336,21 +372,27 @@ body > dialog button { margin-right: 8px; }
   .sidebar { position: fixed; z-index: 50; top: 0; bottom: 0; left: 0; width: min(290px, 86vw); transform: translateX(-100%); visibility: hidden; transition: transform .25s ease, visibility 0s linear .25s; box-shadow: var(--shadow); }
   body.sidebar-open .sidebar { transform: none; visibility: visible; transition: transform .25s ease; }
   .topbar { padding: 10px 14px; gap: 8px; }
-  .emergency span:first-of-type { display: none; }
+  /* Keep the numbers, drop the question, so the pill fits beside the menu and title. */
+  .emergency [data-i18n="emergency.inDanger"] { display: none; }
+  .emergency { padding: 6px 10px; }
+  .case-chip { padding: 6px 10px; }
+  .case-chip progress { display: none; }
+  .topbar h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .page-inner { padding: 22px 16px 48px; }
   .grid { grid-template-columns: 1fr; }
   .station-controls { align-items: stretch; flex-direction: column; }
   .station-controls .button { justify-content: center; }
   #agent-app .ns-msgs { padding: 16px; }
-  #agent-app .ns-inputbar { padding: 8px 14px; flex-wrap: wrap; }
-  
-  .suggestions, .fineprint { padding-left: 14px; padding-right: 14px; }
+  #agent-app .ns-inputbar, .suggestions, .fineprint { width: calc(100% - 28px); }
+  /* One row of chips that scrolls sideways, so the input keeps its place. */
+  .suggestions { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+  .suggestions::-webkit-scrollbar { display: none; }
+  .chip { flex: none; }
   /* The summary folds to its title line here, so the chat keeps its room. */
   .case-summary { width: calc(100% - 28px); margin-top: 8px; padding: 8px 12px; max-height: 40vh; }
   .case-summary-toggle { display: inline-block; }
   .case-summary[data-empty="true"] .case-summary-toggle { display: none; }
   .case-summary[data-expanded="false"]:not([data-empty="true"]) .case-summary-body { display: none; }
-  .toast { bottom: 190px; max-width: calc(100% - 24px); white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto; } }
 

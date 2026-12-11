@@ -6,6 +6,7 @@ import { App } from "./script.js";
 import { INCIDENT_KINDS, SCAM_TYPES, THEFT_TYPES, PAYMENT_METHODS, CHANNELS } from "./data.js";
 import { LANGUAGES, t, tIn, formatIdr } from "./i18n.js";
 import { watchProviderErrors } from "./ai-help.js";
+import { polishChat } from "./chat-chrome.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -77,9 +78,8 @@ export class AssistantMount {
         && !booted.engine.publisherFundedLLM
         && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
       AssistantMount.showStatus(needsKey ? "status.needsKey" : "status.connected");
-      if (!needsKey) {
-        AssistantMount.greet();
-      }
+      AssistantMount.greet(needsKey ? "greeting.needsKey" : "greeting");
+      polishChat(document);
       return booted.engine;
     } catch (error) {
       // The page must keep working without the assistant.
@@ -94,10 +94,12 @@ export class AssistantMount {
    * Replace the runtime's general first chat message with GREETING. "New chat" keeps the
    * first message, so the greeting stays for the whole visit.
    */
-  static greet() {
+  static greet(key = "greeting") {
     const first = document.querySelector("#ns-msgs .ns-msg.bot");
     if (first) {
-      first.textContent = AssistantMount.GREETING;
+      first.textContent = t(key);
+      // Remember which greeting this is, so a language switch can rewrite it.
+      first.dataset.cbGreeting = key;
     }
   }
 
@@ -110,9 +112,10 @@ export class AssistantMount {
     if (messages.length !== 1 || !messages[0].classList.contains("bot")) {
       return;
     }
-    const greetings = LANGUAGES.map((lang) => tIn(lang, "greeting"));
-    if (greetings.includes(messages[0].textContent)) {
-      messages[0].textContent = AssistantMount.GREETING;
+    const key = messages[0].dataset.cbGreeting;
+    const known = key && LANGUAGES.map((lang) => tIn(lang, key)).includes(messages[0].textContent);
+    if (known) {
+      messages[0].textContent = t(key);
     }
   }
 

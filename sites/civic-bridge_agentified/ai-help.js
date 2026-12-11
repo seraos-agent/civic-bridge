@@ -10,7 +10,7 @@ import { getLanguage, tIn } from "./i18n.js";
  * Status codes are matched as whole numbers, so "4021" or "1402" does not count.
  */
 const RULES = [
-  { kind: "noKey", pattern: /An AI provider key is required/i },
+  { kind: "noKey", pattern: /An AI provider key is required|To start, (?:connect an AI provider|add an AI provider key)/i },
   { kind: "model", pattern: /is not published by this upstream/i },
   { kind: "balance", pattern: /\b402\b|insufficient[_ ]funds|insufficient (?:balance|credits?)/i },
   { kind: "region", pattern: /\b421\b|misdirected request/i },

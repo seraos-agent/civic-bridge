@@ -24,6 +24,7 @@ import { deskById } from "../desks.js";
 import { policeStationMapUrl } from "../station-finder.js";
 import { DICTIONARY, LANGUAGES, applyTranslations, getLanguage, setLanguage, t, textIn } from "../i18n.js";
 import { decorateErrorMessage, friendlyProviderError } from "../ai-help.js";
+import { chatPlaceholder } from "../chat-chrome.js";
 import { EVIDENCE, INCIDENT_KINDS } from "../data.js";
 
 // The site starts in Indonesian. These tests check the English words, so switch once, before
@@ -1634,7 +1635,7 @@ class LanguageAndHelpTest {
     const input = make("input", "data-i18n-placeholder", "station.placeholder");
     const nav = make("nav", "data-i18n-aria-label", "nav.label");
     const frame = make("iframe", "data-i18n-title", "role.bankfraud.frame");
-    const chip = make("button", "data-i18n-prompt", "chip.report.prompt");
+    const chip = make("button", "data-i18n-prompt", "chip.motorcycle.prompt");
     const root = new StubElement("root");
     root.provide("[data-i18n]", [label]);
     root.provide("[data-i18n-placeholder]", [input]);
@@ -1647,12 +1648,28 @@ class LanguageAndHelpTest {
       assert.equal(input.getAttribute("placeholder"), "Contoh: Sleman, Yogyakarta");
       assert.equal(nav.getAttribute("aria-label"), "Halaman");
       assert.equal(frame.getAttribute("title"), "Kotak masuk admin Bank Fraud Desk (Demo)");
-      assert.match(chip.getAttribute("data-prompt"), /^Tiga hari lalu saya membayar 500\.000 rupiah/);
+      assert.match(chip.getAttribute("data-prompt"), /^Motor saya dicuri\./);
     });
     applyTranslations(root);
     assert.equal(label.textContent, "Report");
     assert.equal(input.getAttribute("placeholder"), "Example: Sleman, Yogyakarta");
-    assert.equal(chip.getAttribute("data-prompt"), "Three days ago I paid 500,000 rupiah by bank transfer to an Instagram seller who never sent my order. Write my report.");
+    assert.equal(chip.getAttribute("data-prompt"), "My motorcycle was stolen. Help me prepare the details and next steps without asking for more location information than needed.");
+  }
+
+  /**
+   * The runtime writes English placeholders into the chat input. They are translated, and a
+   * placeholder that did not come from the runtime is left alone.
+   */
+  static async testChatPlaceholderFollowsTheLanguage() {
+    assert.equal(chatPlaceholder("Type a request…"), "Tell me what happened…");
+    assert.equal(chatPlaceholder("Add guidance while the agents work…"), "Add guidance while the assistant works…");
+    assert.equal(chatPlaceholder("Tell me what happened…"), null);
+    await LanguageAndHelpTest.inIndonesian(async () => {
+      assert.equal(chatPlaceholder("Type a request…"), "Ceritakan apa yang terjadi…");
+      assert.equal(chatPlaceholder("Add guidance while the agents work…"), "Tambahkan arahan selagi asisten bekerja…");
+    });
+    // The runtime's own "connect an AI provider" bubble gets the missing-key help too.
+    assert.equal(friendlyProviderError("⚠️ To start, connect an AI provider. In ⚙ AI model settings, select Connect with Otari.", "en").kind, "noKey");
   }
 
   /**
@@ -1940,6 +1957,7 @@ test("the case summary shows progress without private text and locks Send until 
 test("provider errors map to friendly help in both languages", LanguageAndHelpTest.testFriendlyProviderErrors);
 test("a provider error gets one help block after the runtime's text", LanguageAndHelpTest.testErrorHelpIsAddedOnceAfterTheRuntimeText);
 test("the ids the new features use exist in index.html", LanguageAndHelpTest.testNewIdsExistInThePage);
+test("the chat placeholder follows the language and the setup bubble gets help", LanguageAndHelpTest.testChatPlaceholderFollowsTheLanguage);
 // These change the page state, so they run last.
 test("a share sends only the report and the real desk code accepts it", AgentifiedSiteTest.testShareSendsOnlyTheReportAndTheDeskAcceptsIt);
 test("the same version is not shared twice with a desk", AgentifiedSiteTest.testSameVersionIsNotSharedTwice);
