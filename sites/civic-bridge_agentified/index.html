@@ -131,6 +131,8 @@
               <div id="case-summary-body" class="case-summary-body"></div>
             </section>
 
+            <div id="partner-wait-notice" class="partner-wait" role="status" aria-live="polite" hidden></div>
+
             <div id="agent-app">
               <div data-ns-slot="header"></div>
               <div class="assistant-panels">
@@ -297,6 +299,12 @@
                 </div>
                 <p id="police-station-status" class="hint" role="status" data-i18n="station.note">Hasil peta bersifat perkiraan. Kantor terdekat belum tentu wilayah hukum yang tepat; pastikan alamat, layanan, dan tempat melapor lewat saluran resmi Polri. Dalam bahaya, hubungi 110 atau 112.</p>
               </section>
+              <section id="partner-notice" class="partner-notice" aria-labelledby="partner-notice-title" hidden>
+                <h3 id="partner-notice-title" data-i18n="partner.title">Situs mitra independen</h3>
+                <div id="partner-notice-list" class="partner-list"></div>
+                <p class="hint" data-i18n="partner.costNote">Panggilan mitra berjalan di browser Anda dengan kunci AI Anda sendiri dan menggunakan lebih banyak token daripada perkiraan di kartu persetujuan.</p>
+                <p class="hint" data-i18n="partner.alwaysAllowNote">Memilih Always allow akan melewati kartu persetujuan untuk host mitra tersebut sampai Anda memuat ulang halaman ini.</p>
+              </section>
               <div class="page-next">
                 <button type="button" class="button primary" data-goto="evidence"><span data-i18n="steps.next">Kumpulkan bukti</span> <svg class="icon"><use href="#i-arrow" /></svg></button>
               </div>
@@ -328,7 +336,7 @@
               </div>
               <p id="submit-note" class="hint"></p>
               <p id="report-share-note" class="hint">Lengkapi detail wajib sebelum membuka Kirim ke desk.</p>
-              <p class="page-foot" data-i18n="report.foot">Data rujukan terakhir diperiksa 10 Desember 2026. Civic Bridge tidak dapat mengirim laporan resmi, memulihkan barang atau uang, atau memberi nasihat hukum.</p>
+              <p class="page-foot" data-i18n="report.foot">Data rujukan terakhir diperiksa 1 Januari 2027. Civic Bridge tidak dapat mengirim laporan resmi, memulihkan barang atau uang, atau memberi nasihat hukum.</p>
             </div>
           </section>
 

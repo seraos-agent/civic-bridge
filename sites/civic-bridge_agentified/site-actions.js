@@ -2,6 +2,7 @@
 import { App } from "./script.js";
 import { INCIDENT_KINDS, SCAM_TYPES, THEFT_TYPES, PAYMENT_METHODS, CHANNELS, EVIDENCE } from "./data.js";
 import { DESKS } from "./desks.js";
+import { listPartners } from "./partners.js";
 import { textIn } from "./i18n.js";
 const ids = (list) => list.map((item) => item.id);
 
@@ -9,7 +10,7 @@ class SiteActions {
   static registerActions(actions) {
     for (const definition of [
       SiteActions.readStateAction(), SiteActions.updateDraftAction(), SiteActions.setEvidenceAction(),
-      SiteActions.reportDraftAction(), SiteActions.listDesksAction(), SiteActions.shareAction(), SiteActions.statusAction(),
+      SiteActions.reportDraftAction(), SiteActions.listDesksAction(), SiteActions.listPartnersAction(), SiteActions.shareAction(), SiteActions.statusAction(),
     ]) actions.register(definition);
   }
 
@@ -76,6 +77,14 @@ class SiteActions {
       name: "list_desks", description: "List all three demo desks with deterministic eligibility, reason, purpose, link and prior share. Call before offering a destination. Changes nothing.",
       effect: "read", inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: () => ({ ok: true, desks: App.page.listDesks() }),
+    };
+  }
+
+  static listPartnersAction() {
+    return {
+      name: "list_partners", description: "List independent partner sites with name, purpose, page link and independence statement. Call before linking or naming a partner. Changes nothing.",
+      effect: "read", inputSchema: { type: "object", properties: {}, additionalProperties: false },
+      execute: () => ({ ok: true, partners: listPartners() }),
     };
   }
 

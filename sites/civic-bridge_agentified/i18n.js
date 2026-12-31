@@ -173,6 +173,15 @@ export const DICTIONARY = {
     "station.invalid": "Enter a city or district, without a full home address.",
     "station.opening": "Opening approximate map results. Verify the office and reporting location through official Polri channels.",
 
+    // Independent partner sites and slow-partner notice.
+    "partner.title": "Independent partner sites",
+    "partner.costNote": "A partner call runs in your browser on your own AI key and costs more than the consent card's token estimate.",
+    "partner.alwaysAllowNote": "Choosing Always allow skips the consent card for that partner's host until you reload this page.",
+    "partner.openPage": "Open {name}'s page",
+    "partner.slow": "{partner} has not answered after 60 seconds. Your draft is still kept on this page, and Details and Send to desks still work.",
+    "partner.slowDetails": "Open details",
+    "partner.slowDismiss": "Dismiss",
+
     // Evidence page.
     "evidence.note": "Tick what you already have. Do not delete anything.",
     "evidence.theftNote": "Non-official preparation checklist. Requirements vary locally; confirm them with the nearest Polsek/Polres SPKT.",
@@ -183,7 +192,7 @@ export const DICTIONARY = {
     "report.copy": "Copy report",
     "report.share": "Share with a desk",
     "report.clear": "Start over",
-    "report.foot": "Reference data last checked 10 December 2026. Civic Bridge cannot send official reports, recover property or money, or give legal advice.",
+    "report.foot": "Reference data last checked 1 January 2027. Civic Bridge cannot send official reports, recover property or money, or give legal advice.",
     "report.stillNeeded": "Still needed: {fields}. Add them on the Details page, or tell the assistant.",
     "report.ready": "Ready. Share it with an eligible desk, or copy it.",
     "report.shareNote": "Complete these required details before opening Send to desks: {fields}.",
@@ -467,6 +476,14 @@ export const DICTIONARY = {
     "station.invalid": "Masukkan kota atau kabupaten, tanpa alamat rumah lengkap.",
     "station.opening": "Membuka hasil peta perkiraan. Pastikan kantor dan tempat melapor lewat saluran resmi Polri.",
 
+    "partner.title": "Situs mitra independen",
+    "partner.costNote": "Panggilan mitra berjalan di browser Anda dengan kunci AI Anda sendiri dan menggunakan lebih banyak token daripada perkiraan di kartu persetujuan.",
+    "partner.alwaysAllowNote": "Memilih Always allow akan melewati kartu persetujuan untuk host mitra tersebut sampai Anda memuat ulang halaman ini.",
+    "partner.openPage": "Buka halaman {name}",
+    "partner.slow": "{partner} belum menjawab setelah 60 detik. Draf Anda tetap tersimpan di halaman ini, dan halaman Detail serta Kirim ke desk tetap bisa digunakan.",
+    "partner.slowDetails": "Buka detail",
+    "partner.slowDismiss": "Tutup",
+
     "evidence.note": "Centang yang sudah Anda miliki. Jangan hapus apa pun.",
     "evidence.theftNote": "Daftar persiapan tidak resmi. Persyaratan berbeda di tiap daerah; pastikan ke SPKT Polsek/Polres terdekat.",
     "evidence.next": "Susun laporan saya",
@@ -475,7 +492,7 @@ export const DICTIONARY = {
     "report.copy": "Salin laporan",
     "report.share": "Bagikan ke desk",
     "report.clear": "Mulai dari awal",
-    "report.foot": "Data rujukan terakhir diperiksa 10 Desember 2026. Civic Bridge tidak dapat mengirim laporan resmi, memulihkan barang atau uang, atau memberi nasihat hukum.",
+    "report.foot": "Data rujukan terakhir diperiksa 1 Januari 2027. Civic Bridge tidak dapat mengirim laporan resmi, memulihkan barang atau uang, atau memberi nasihat hukum.",
     "report.stillNeeded": "Masih perlu: {fields}. Isi di halaman Detail, atau ceritakan ke asisten.",
     "report.ready": "Siap. Bagikan ke desk yang memenuhi syarat, atau salin.",
     "report.shareNote": "Lengkapi detail wajib ini sebelum membuka Kirim ke desk: {fields}.",

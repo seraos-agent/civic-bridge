@@ -16,6 +16,10 @@ import { polishChat } from "./chat-chrome.js";
  * confirmation dialog, written for the visitor.
  */
 export class AssistantMount {
+  static PARTNER_WAIT_MS = 60_000;
+  static partnerWaiters = new Map();
+  static slowPartner = null;
+
   /**
    * The first chat message once the visitor has a key: what the assistant can do here, in
    * the active language.
@@ -72,6 +76,7 @@ export class AssistantMount {
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
+      booted.engine.trace?.addEventListener("event", AssistantMount.onTraceEvent);
       // A real provider needs the visitor's key unless this site pays through its
       // publisher-funded server proxy. Mock mode also needs no visitor key.
       const needsKey = !booted.engine.mockLLM
@@ -175,9 +180,93 @@ export class AssistantMount {
     const answer = AssistantMount.defaultConsent(info);
     AssistantMount.focusConsentCard();
     const decision = await answer;
+    if (decision === "allow" || decision === "always") {
+      AssistantMount.watchPartnerWait(info);
+    }
     // Answering the card removes its buttons, so focus may fall to the page body.
     AssistantMount.keepFocusInChat();
     return decision;
+  }
+
+  /**
+   * Watch an approved partner call and surface a calm notice after 60 seconds without a reply.
+   */
+  static watchPartnerWait(info) {
+    const key = info?.peerOrigin || info?.peerLabel || "partner";
+    const existing = AssistantMount.partnerWaiters.get(key);
+    if (existing) clearTimeout(existing);
+    const label = info?.peerLabel || info?.peerOrigin || "Partner";
+    const timer = setTimeout(() => {
+      AssistantMount.partnerWaiters.delete(key);
+      AssistantMount.showPartnerWait(label);
+    }, AssistantMount.PARTNER_WAIT_MS);
+    if (timer && typeof timer.unref === "function") timer.unref();
+    AssistantMount.partnerWaiters.set(key, timer);
+  }
+
+  /**
+   * Clear partner-wait timers when a partner call or top-level turn ends.
+   */
+  static onTraceEvent(event) {
+    const ev = event?.detail;
+    if (!ev || ev.phase !== "end") return;
+    if (ev.kind === "run") {
+      AssistantMount.clearAllPartnerWaits();
+    } else if (ev.kind === "remote_call" || (ev.kind === "remote_fetch" && ev.status === "error")) {
+      AssistantMount.clearPartnerWait(ev.peerOrigin);
+    }
+  }
+
+  static showPartnerWait(partnerLabel) {
+    AssistantMount.slowPartner = partnerLabel;
+    AssistantMount.renderPartnerWait();
+  }
+
+  static clearPartnerWait(key) {
+    const timer = AssistantMount.partnerWaiters.get(key);
+    if (timer) {
+      clearTimeout(timer);
+      AssistantMount.partnerWaiters.delete(key);
+    }
+    if (AssistantMount.slowPartner && (!key || AssistantMount.partnerWaiters.size === 0)) {
+      AssistantMount.slowPartner = null;
+      AssistantMount.renderPartnerWait();
+    }
+  }
+
+  static clearAllPartnerWaits() {
+    for (const timer of AssistantMount.partnerWaiters.values()) clearTimeout(timer);
+    AssistantMount.partnerWaiters.clear();
+    AssistantMount.slowPartner = null;
+    AssistantMount.renderPartnerWait();
+  }
+
+  static renderPartnerWait() {
+    const notice = document.getElementById("partner-wait-notice");
+    if (!notice) return;
+    if (!AssistantMount.slowPartner) {
+      notice.hidden = true;
+      notice.replaceChildren();
+      return;
+    }
+    notice.hidden = false;
+    notice.replaceChildren();
+    const text = document.createElement("p");
+    text.textContent = t("partner.slow", { partner: AssistantMount.slowPartner });
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    const details = document.createElement("button");
+    details.type = "button";
+    details.className = "button";
+    details.setAttribute("data-goto", "details");
+    details.textContent = t("partner.slowDetails");
+    const dismiss = document.createElement("button");
+    dismiss.type = "button";
+    dismiss.className = "button quiet";
+    dismiss.setAttribute("data-dismiss-partner-wait", "true");
+    dismiss.textContent = t("partner.slowDismiss");
+    actions.append(details, dismiss);
+    notice.append(text, actions);
   }
 
   /**
@@ -407,7 +496,14 @@ if (typeof window !== "undefined") {
   document.addEventListener("share-requested", (event) => AssistantMount.shareFromPage(event.detail.desk));
   // Provider errors in the chat get a short explanation in the visitor's language (ai-help.js).
   watchProviderErrors(document);
-  document.addEventListener("language-changed", AssistantMount.regreet);
+  document.addEventListener("language-changed", () => {
+    AssistantMount.regreet();
+    AssistantMount.renderPartnerWait();
+  });
+  document.getElementById("partner-wait-notice")?.addEventListener("click", (event) => {
+    const dismiss = event.target?.closest ? event.target.closest("[data-dismiss-partner-wait]") : null;
+    if (dismiss) AssistantMount.clearAllPartnerWaits();
+  });
   await AssistantMount.start();
 }
 

@@ -182,6 +182,7 @@ function delegateGoto(container, selector) {
 }
 delegateGoto(byId("case-summary"), "[data-goto]");
 delegateGoto(byId("agent-app"), ".cb-error-help [data-goto]");
+delegateGoto(byId("partner-wait-notice"), "[data-goto]");
 
 // The progress chip opens the Details page, or the Report once the required details are in.
 function caseView() {

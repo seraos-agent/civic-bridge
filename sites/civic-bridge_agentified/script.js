@@ -7,6 +7,7 @@ import {
   EVIDENCE, evidenceForDraft, RESOURCES, STEPS, LAST_CHECKED,
 } from "./data.js";
 import { DESKS, deskById, deskEligibility } from "./desks.js";
+import { listPartners } from "./partners.js";
 import { IframeChannel } from "./desk-transport.js";
 import { t, getLanguage, formatIdr, formatDate } from "./i18n.js";
 
@@ -439,6 +440,7 @@ export class App {
     shareNote.hidden = ready;
     shareNote.textContent = missing.length ? t("report.shareNote", { fields: fieldNames(missing) }) : "";
     this.#renderDesks(byId("desk-list"), ready);
+    this.#renderPartnerNotice(byId("partner-notice"), byId("partner-notice-list"));
     this.#renderCaseSummary(required, missing);
   }
 
@@ -535,6 +537,23 @@ export class App {
       if (desk.shared) actions.appendChild(this.#el("button", { type: "button", class: "button", "data-status": desk.id }, t("desk.checkStatus")));
       actions.appendChild(this.#el("a", { class: "button quiet", href: desk.pageUrl, target: "_blank", rel: "noopener noreferrer" }, t("desk.openPage")));
       card.appendChild(actions); container.appendChild(card);
+    }
+  }
+
+  #renderPartnerNotice(section, list) {
+    if (!section || !list) return;
+    const partners = listPartners();
+    section.hidden = !partners.length;
+    list.replaceChildren();
+    for (const partner of partners) {
+      const card = this.#el("div", { class: "partner-card", "data-partner": partner.id });
+      card.appendChild(this.#el("strong", {}, partner.name));
+      card.appendChild(this.#el("p", { class: "partner-purpose" }, partner.purpose));
+      card.appendChild(this.#el("p", { class: "partner-independence" }, partner.independence));
+      const actions = this.#el("div", { class: "actions" });
+      actions.appendChild(this.#el("a", { class: "button quiet", href: partner.pageUrl, target: "_blank", rel: "noopener noreferrer" }, t("partner.openPage", { name: partner.name })));
+      card.appendChild(actions);
+      list.appendChild(card);
     }
   }
 

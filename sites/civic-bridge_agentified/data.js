@@ -4,7 +4,7 @@
 // active language, so readers still see a plain `label`, `title`, `detail` or `name`.
 import { localize, localizedList } from "./i18n.js";
 
-export const LAST_CHECKED = "2026-12-10";
+export const LAST_CHECKED = "2027-01-01";
 
 export const EMERGENCY = localize({
   police: localize({ label: { en: "Police emergency", id: "Darurat polisi" }, number: "110" }),
@@ -90,7 +90,7 @@ export function evidenceForDraft(draft) {
 export const RESOURCES = [
   { id: "bank", name: { en: "Your bank or e-wallet provider", id: "Bank atau penyedia e-wallet Anda" }, url: null, source: "VIDA, Complete Guide to Reporting Online Scams (https://vida.id/en/blog/complete-guide-to-reporting-online-scams)", confirmed: true },
   { id: "cekrekening", name: "CekRekening.id", url: "https://cekrekening.id", source: "VIDA guide; Sinergi International Journal of Communication Sciences", confirmed: true },
-  { id: "iasc", name: "Indonesia Anti-Scam Centre (IASC), OJK", url: "https://iasc.ojk.go.id", source: "News reports by Kompas, RRI and Jakarta Globe (2025–2026); verify through ojk.go.id", confirmed: false },
+  { id: "iasc", name: "Indonesia Anti-Scam Centre (IASC), OJK", url: "https://iasc.ojk.go.id", source: "Official OJK Indonesia Anti-Scam Centre (ojk.go.id; iasc.ojk.go.id); verified live 2027-01-01", confirmed: true },
   { id: "lapor", name: "LAPOR! (lapor.go.id)", url: "https://www.lapor.go.id", source: "VIDA guide", confirmed: true },
   { id: "ojk_swi", name: { en: "OJK Investment Alert Task Force", id: "Satgas Waspada Investasi OJK" }, url: "https://ojk.go.id", source: "VIDA guide", confirmed: true },
   { id: "police_cyber", name: { en: "Police cyber patrol (patrolisiber.id)", id: "Patroli siber Polri (patrolisiber.id)" }, url: "https://patrolisiber.id", source: "VIDA guide; address must be confirmed before relying on it", confirmed: false },
@@ -143,8 +143,8 @@ export const STEPS = [
     id: "report_account", when: moneySent, resources: ["cekrekening", "iasc"],
     title: { en: "Report the receiving account", id: "Laporkan rekening penerima" },
     detail: {
-      en: "Check and report the account on CekRekening.id and consider IASC. The IASC address is not confirmed here; verify it through OJK.",
-      id: "Periksa dan laporkan rekening itu di CekRekening.id, dan pertimbangkan IASC. Alamat IASC belum dipastikan di sini; periksa lewat OJK.",
+      en: "Check and report the account on CekRekening.id and file a report through OJK's Indonesia Anti-Scam Centre (iasc.ojk.go.id). Always check the address through ojk.go.id to avoid fake sites.",
+      id: "Periksa dan laporkan rekening itu di CekRekening.id, lalu laporkan lewat Indonesia Anti-Scam Centre OJK (iasc.ojk.go.id). Selalu pastikan alamat lewat ojk.go.id agar terhindar dari situs palsu.",
     },
   },
   {

@@ -194,24 +194,52 @@ If an address changes, update:
 
 ## Sources still to verify by hand
 
-These online-scam channels remain marked unconfirmed in the interface:
+`iasc.ojk.go.id` was verified live (HTTP `200`) on `2027-01-01` and confirmed through OJK's official
+`ojk.go.id` guidance, with a reminder to always check the address via `ojk.go.id` to avoid fake sites.
 
-- Indonesia Anti-Scam Centre: `iasc.ojk.go.id`; verify through OJK.
-- Police cyber patrol: `patrolisiber.id`.
+These online-scam channels remain marked unconfirmed or need periodic manual checks:
+
+- Police cyber patrol: `patrolisiber.id` (returned HTTP `403` to an automated check on `2027-01-01`; verify in a regular browser).
 - Whether LAPOR! still forwards online-fraud reports as described by the older guide.
+
+## Linked site
+
+Civic Bridge connects to one verified, independently operated Open Agentic Web partner listed in the
+challenge directory, configured solely in `sites/civic-bridge_agentified/partners.js`:
+
+| Partner | Network URL | Origin | Last `check_partner.mjs` | Bridge actions shared |
+| --- | --- | --- | --- | --- |
+| **Plainly** (independent site) | `https://sainath998.github.io/plainly-agent/plainly_document_helper` | `https://sainath998.github.io` | `2027-01-01` — `OK` | None (answers only from its instructions) |
+
+- **Consent card:** Before any file is fetched from Plainly, the runtime displays a consent card naming
+  `Plainly (independent site)`, its host (`sainath998.github.io`), and the first 140 characters of the
+  request. Choosing **Always allow** skips the consent card for that host until the page is reloaded.
+- **What a request contains:** Only a general question about terms in a bank letter, KYC notice or
+  payment bill, kept under 140 characters. The assistant is instructed never to include personal
+  details, the visitor's story, report draft fields, or an actual letter. Because **the runtime does
+  not filter partner requests**, visitors should review the text on the consent card before allowing it.
+  For an actual letter, Civic Bridge links to Plainly's own page (`https://sainath998.github.io/plainly-agent/`).
+- **Where it runs and cost:** Plainly's network runs inside the visitor's browser on the visitor's AI
+  key and costs more tokens than the consent card's estimate. A partner site may also call its own
+  partners, each after its own consent card.
+- **Partner left out:** **BacaJelas** (`https://bacajelas-agentic.web.app/bacajelas`) was checked on
+  `2027-01-01` and left out of `partners.js` because `check_partner.mjs` reported:
+  `ERROR: The manifest has actions but no actions.bridge. A caller then waits 10 seconds, asks its visitor to open a popup, and the network never runs.`
 
 ## Status
 
 | Part | State |
 | --- | --- |
-| Civic Bridge forms, conversational intake, routing, assistant and three admin roles | Built. 40 tests pass |
+| Civic Bridge forms, conversational intake, routing, assistant and three admin roles | Built. 44 tests pass |
 | Indonesian-first UI with English toggle, live case summary, AI setup help and friendly provider errors | Built. Desk sites and the runtime's own panel stay English |
 | Cybercrime and Bank Fraud demo desks | Built. 13 tests each |
 | General Police demo desk | Built. 12 tests pass |
-| Local Qwen `qwen3.8-flash` | Live completion, streaming and tool calling verified |
-| Four Vercel sites | Live since 2026-12-10 |
-| Full hosted browser flow after latest routing change | Needs final manual check |
-| Real partner site, video and challenge submission | Still to complete |
+| Real partner link (`Plainly`) | Wired & `check_partner.mjs` passed (`2027-01-01`). Live call with `qwen3.8-flash` verified (`2027-01-01`): consent card showed 80-char general question, Plainly replied after Allow, reply named Plainly as independent; instruction tightened to explicitly include `pageUrl` |
+| `BacaJelas` partner check | Left out (`2027-01-01`): missing `actions.bridge` |
+| Local Qwen `qwen3.8-flash` | Live completion, streaming, tool calling and cross-origin Plainly call verified (`2027-01-01`) |
+| Four Vercel sites | Live (Civic Bridge redeployed `2027-01-01`; demo desks live since `2026-12-10`) |
+| Full hosted browser flow after latest routing/partner change | Verified (`2027-01-01`) through `GPD-20270101-001` share and embedded inbox arrival (`Received by demo desk: 1`); status dropdown inside the cross-origin admin iframe still needs one quick manual click check (sandbox redacts cross-origin iframes) |
+| Video and challenge submission | Still to complete (deadline: 11 Jan 2027, 08:00 PST) |
 
 ## License
 
